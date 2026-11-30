@@ -135,11 +135,14 @@ html,body{overflow-x:hidden}
 .cc-checks{display:grid;gap:8px}.cc-ck{display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 .cc-ck i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;font-style:normal;font-weight:800;font-size:12px;background:var(--surface-2)}.cc-ck.ok i{background:#dff3d6;color:#1f6a2a}.cc-ck.no i{background:#fbe0dc;color:#a5281c}.cc-ck.na i{color:var(--ink-soft)}
 .cc-ck b{display:block;font-size:14px}.cc-ck span{font-size:13px;color:var(--ink-soft)}
+.cc-on{margin-top:14px;border:1.5px solid #c9dcef;background:#f3f8fd;border-radius:14px;padding:14px 16px;display:grid;gap:10px}.cc-on h4{margin:0;font:700 15px var(--display);display:flex;gap:8px;align-items:center;flex-wrap:wrap}.cc-on h4 small{font:500 12px var(--body);color:var(--ink-soft)}
+.cc-rel{padding:10px 14px;border-radius:10px;font-weight:700;font-size:15px}.cc-rel span{display:block;font-weight:500;font-size:13.5px;margin-top:2px}.cc-rel.same{background:#e3f4dc;color:#1f6a2a}.cc-rel.link{background:#fff4dc;color:#6b4a00}.cc-rel.none{background:#eef1ee;color:var(--ink)}.cc-rel.err{background:#fdecea;color:#8a2416}
+.cc-ent{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(max-width:760px){.cc-ent{grid-template-columns:minmax(0,1fr)}}.cc-ent > div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;min-width:0;overflow-wrap:anywhere}.cc-ent b{font-size:14.5px}.cc-ent a{color:var(--info)}.cc-chain{margin-top:6px;color:var(--ink-soft)}.cc-chain b{color:var(--ink);font-size:13px}
 .cc-ex{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.cc-ex > span{font-size:12.5px;color:var(--ink-soft)}.cc-ex button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 10px;font:600 12.5px var(--body);cursor:pointer;color:var(--ink)}.cc-ex button:hover{border-color:var(--gem)}
 </style></head><body>
 <header class="top"><div class="brand"><img src="logo.png" alt=""><span>Chrysolite<small>Company checker</small></span></div><a class="back" href="portal.html#brief">Benchmarking Briefing →</a></header>
 <main>
-  <div><h1>Company checker</h1><p class="lead">Same employer? Compare the company in THE FILE SAYS with PUBLIC PROFILE SAYS. Inc, LLC, Ltd, Corp and similar endings are ignored. A parent company and its subsidiary are not the same, unless the names clearly refer to the same company or one is mapped to the other.</p></div>
+  <div><h1>Company checker</h1><p class="lead">Same employer? Compare the company in THE FILE SAYS with PUBLIC PROFILE SAYS. Inc, LLC, Ltd, Corp and similar endings are ignored. A parent company and its subsidiary are not the same, unless the names clearly refer to the same company or one is mapped to the other. Both companies are also looked up online to show whether one is a subsidiary of the other, they share a parent company, or there is no connection.</p></div>
   <div class="panel sc-in cc-in">
     <div class="sc-grid">
       <div class="f sc-side so"><label for="ccA" class="sc-lab"><span class="sc-badge">1</span><span>THE FILE SAYS <em>(SeekOut)</em></span></label><div class="sc-wm"><input id="ccA" placeholder="e.g. CIBC Wood Gundy" autocomplete="off"></div>
@@ -205,6 +208,54 @@ function compare(ra, rb, ma, mb){
 }
 // the name with legal endings struck through and words not in the other name highlighted
 function show(ws, other){ const o = new Set(core(other)); return ws.map(x => x.legal ? `<s title="Ignored">${esc(x.w)}</s>` : o.has(x.k) || (GENERIC.has(x.k) && false) ? esc(x.w) : `<mark>${esc(x.w)}</mark>`).join(' '); }
+// ---------- online check (Wikidata, the free database behind Wikipedia): parent company, owner, subsidiaries ----------
+const WD = 'https://www.wikidata.org/w/api.php', UP = ['P749', 'P127', 'P361'], DOWN = ['P355', 'P1830', 'P527'];   // parent organization, owned by, part of · has subsidiary, owner of, has part
+const BIZ = /compan|corporat|bank|firm|business|subsidiar|division|brand|enterprise|conglomerat|manufactur|retail|consult|provider|group|holding|insur|agency|services|software|technolog|investment|financ|airline|employer|startup|organi[sz]ation|chain|store|maker|producer|publisher|operator|wealth|broker|institution/i;
+const wdGet = async q => { const r = await fetch(WD + '?' + new URLSearchParams({...q, format: 'json', origin: '*'})); if (!r.ok) throw new Error('wikidata ' + r.status); return r.json(); };
+async function wdFind(name){ const tries = [...new Set([name.trim(), core(words(name)).length ? words(name).filter(x => !x.legal).map(x => x.w).join(' ') : ''].filter(Boolean))], want = key(name);
+  for (const t of tries) { const j = await wdGet({action: 'wbsearchentities', search: t, language: 'en', uselang: 'en', type: 'item', limit: 7}), L = j.search || [];
+    const nm = x => key(x.label || '') === want || key((x.match && x.match.text) || '') === want, biz = x => BIZ.test(x.description || '');
+    const pick = L.find(x => nm(x) && biz(x)) || L.find(biz) || L.find(nm); if (pick) return {id: pick.id, label: pick.label, desc: pick.description || ''}; }
+  return null; }
+const ents = {}; async function wdEnt(ids){ ids = ids.filter(i => !ents[i]); for (let i = 0; i < ids.length; i += 40) { const j = await wdGet({action: 'wbgetentities', ids: ids.slice(i, i + 40).join('|'), props: 'labels|descriptions|claims|sitelinks/urls', languages: 'en', sitefilter: 'enwiki'}); Object.assign(ents, j.entities || {}); } }
+const lab = id => (ents[id] && ents[id].labels && ents[id].labels.en && ents[id].labels.en.value) || id;
+const refs = (id, props) => { const c = (ents[id] && ents[id].claims) || {}; return props.flatMap(p => (c[p] || []).filter(x => !(x.qualifiers && x.qualifiers.P582)).map(x => x.mainsnak && x.mainsnak.datavalue && x.mainsnak.datavalue.value && x.mainsnak.datavalue.value.id).filter(Boolean)); };
+// everything above a company (parent, owner, "part of"), up to 4 levels, with the path to each
+async function ancestors(id){ const path = {[id]: [id]}; let level = [id];
+  for (let d = 0; d < 4 && level.length; d++) { await wdEnt(level); const next = []; level.forEach(x => refs(x, UP).forEach(p => { if (!path[p]) { path[p] = path[x].concat(p); next.push(p); } })); level = next; }
+  await wdEnt(Object.keys(path)); return path; }
+const chainTxt = ids => ids.map(i => esc(lab(i))).join(' → ');
+async function online(ra, rb){ const [fa, fb] = await Promise.all([wdFind(ra), wdFind(rb)]);
+  if (!fa || !fb) return {kind: 'notfound', fa, fb};
+  const [pa, pb] = await Promise.all([ancestors(fa.id), ancestors(fb.id)]); await wdEnt([fa.id, fb.id]);
+  const downA = refs(fa.id, DOWN), downB = refs(fb.id, DOWN); let kind, text, sub = '';
+  if (fa.id === fb.id) { kind = 'same'; text = 'The same company'; sub = 'Both names lead to the same company record: ' + esc(lab(fa.id)) + '.'; }
+  else if (pa[fb.id]) { kind = 'parent'; text = esc(lab(fa.id)) + ' is a subsidiary / part of ' + esc(lab(fb.id)); sub = chainTxt(pa[fb.id]); }
+  else if (pb[fa.id]) { kind = 'parent'; text = esc(lab(fb.id)) + ' is a subsidiary / part of ' + esc(lab(fa.id)); sub = chainTxt(pb[fa.id]); }
+  else if (downB.includes(fa.id)) { kind = 'parent'; text = esc(lab(fa.id)) + ' is a subsidiary of ' + esc(lab(fb.id)); sub = esc(lab(fb.id)) + ' lists it as a subsidiary.'; }
+  else if (downA.includes(fb.id)) { kind = 'parent'; text = esc(lab(fb.id)) + ' is a subsidiary of ' + esc(lab(fa.id)); sub = esc(lab(fa.id)) + ' lists it as a subsidiary.'; }
+  else { const common = Object.keys(pa).filter(x => x !== fa.id && pb[x] && x !== fb.id).sort((x, y) => pa[x].length + pb[x].length - pa[y].length - pb[y].length)[0];
+    if (common) { kind = 'sister'; text = 'Same parent company: both belong to ' + esc(lab(common)); sub = chainTxt(pa[common]) + '<br>' + chainTxt(pb[common]); }
+    else { kind = 'none'; text = 'No connection found online'; sub = 'Neither company is recorded as the parent, owner or subsidiary of the other, and they share no parent company.'; } }
+  return {kind, text, sub, fa, fb, pa, pb}; }
+function entBox(side, f, path){ if (!f) return `<div><small>${side}</small><br><b>Not found online</b></div>`; const e = ents[f.id] || {}, wp = e.sitelinks && e.sitelinks.enwiki && e.sitelinks.enwiki.url, up = Object.values(path || {}).filter(p => p.length === 2).map(p => p[1]);
+  return `<div><small>${side}</small><br><b>${esc(lab(f.id))}</b><div>${esc(f.desc || '')}</div><div class="cc-chain">${up.length ? 'Parent / owner: <b>' + up.map(x => esc(lab(x))).join(', ') + '</b>' : 'No parent company recorded'}</div><div style="margin-top:6px"><a href="https://www.wikidata.org/wiki/${f.id}" target="_blank" rel="noopener">Wikidata ↗</a>${wp ? ` · <a href="${esc(wp)}" target="_blank" rel="noopener">Wikipedia ↗</a>` : ''}</div></div>`; }
+let onSeq = 0;
+async function runOnline(ra, rb, r){ const box = $('ccOnline'), me = ++onSeq; if (!box) return;
+  const g = 'https://www.google.com/search?q=' + encodeURIComponent('"' + ra.trim() + '" "' + rb.trim() + '" subsidiary OR parent OR "owned by"');
+  box.innerHTML = '<h4>🌐 Online check <small>looking both companies up…</small></h4>';
+  let o; try { o = await online(ra, rb); } catch (e) { if (me !== onSeq) return; box.innerHTML = `<h4>🌐 Online check</h4><div class="cc-rel err">The online lookup didn't answer<span>Check your connection and press Compare again, or <a href="${g}" target="_blank" rel="noopener">search it on Google ↗</a>.</span></div>`; window.__ccLast.online = {error: String(e && e.message || e)}; return; }
+  if (me !== onSeq) return;
+  window.__ccLast.online = {kind: o.kind, text: (o.text || '').replace(/<[^>]+>/g, ''), detail: (o.sub || '').replace(/<br>/g, ' | ').replace(/<[^>]+>/g, ''), file: o.fa, profile: o.fb};
+  const rel = o.kind === 'notfound' ? `<div class="cc-rel none">${!o.fa && !o.fb ? 'Neither company' : !o.fa ? '“' + esc(ra.trim()) + '”' : '“' + esc(rb.trim()) + '”'} was not found in the online company database<span>Small or private companies are often missing. <a href="${g}" target="_blank" rel="noopener">Search for a connection on Google ↗</a></span></div>`
+    : `<div class="cc-rel ${o.kind === 'same' ? 'same' : o.kind === 'none' ? 'none' : 'link'}">${o.kind === 'same' ? '✓ ' : o.kind === 'none' ? '' : '🔗 '}${o.text}<span>${o.sub}</span></div>`;
+  let note = '';
+  if (o.kind === 'same' && r.ans !== 'm') { note = '<p class="hint" style="margin:0"><b>The suggested answer above was changed to Match:</b> both names are the same company in the online record (for example a short name, an old name or another spelling).</p>'; setVerdict('m', 95, 'Same company: the online company record shows that both names are the same company.'); }
+  else if (o.kind === 'parent' || o.kind === 'sister') note = `<p class="hint" style="margin:0"><b>Connected, but not the same company:</b> by the rule, a parent company and its subsidiary (or two companies of the same group) count as the same employer only if the names clearly refer to the same company, or one is mapped to the other under the names.${r.ans === 'm' ? '' : ' The suggested answer stays <b>Not a match</b> unless they are mapped.'}</p>`;
+  box.innerHTML = `<h4>🌐 Online check <small>source: Wikidata, the free database behind Wikipedia · check the links if unsure</small></h4>${rel}${o.kind === 'notfound' ? '' : `<div class="cc-ent">${entBox('THE FILE SAYS', o.fa, o.pa)}${entBox('PUBLIC PROFILE SAYS', o.fb, o.pb)}</div>`}${note}<p class="hint" style="margin:0"><a href="${g}" target="_blank" rel="noopener">Search for a connection on Google ↗</a></p>`; }
+function setVerdict(ans, pct, why){ const v = document.querySelector('#ccOut .sc-verdict'); if (!v) return; v.querySelector('.bf-a').outerHTML = A[ans]; v.querySelector('p').textContent = why;
+  const col = pct >= 80 ? '#5a9a1a' : pct >= 50 ? '#eda100' : '#e2513b', ring = 2 * Math.PI * 34, c = document.querySelectorAll('#ccOut .sc-ring circle')[1]; c.setAttribute('stroke', col); c.setAttribute('stroke-dashoffset', ring * (1 - pct / 100)); document.querySelector('#ccOut .sc-ring b').textContent = pct + '%';
+  Object.assign(window.__ccLast, {answer: ans, answerText: ANS_TXT[ans], pct, why, changedByOnline: true}); stat('done', `<span class="sc-tick">✓</span>Compare complete · <b>${pct}% match</b>`); }
 function stat(cls, html){ const s = $('ccStatus'); s.className = 'sc-status ' + cls; s.innerHTML = html; }
 function run(){ const ra = $('ccA').value, rb = $('ccB').value, ma = $('ccMA').value, mb = $('ccMB').value, out = $('ccOut');
   const r = compare(ra, rb, ma, mb); window.__ccLast = {a: ra, b: rb, mappedA: ma, mappedB: mb, answer: r.ans, answerText: ANS_TXT[r.ans], pct: r.pct, why: r.why.replace(/<[^>]+>/g, ''), checks: r.checks.map(c => ({check: c[0], detail: c[1].replace(/<[^>]+>/g, ''), result: c[2]}))};
@@ -215,8 +266,10 @@ function run(){ const ra = $('ccA').value, rb = $('ccB').value, ma = $('ccMA').v
     <div class="cc-names"><div class="cc-name"><small>THE FILE SAYS</small><div class="cc-w">${show(r.wa, r.wb) || '<i>empty</i>'}</div>${ma.trim() ? `<div class="cc-sub">Mapped to <b>${esc(ma.trim())}</b></div>` : ''}</div>
       <div class="cc-name li"><small>PUBLIC PROFILE SAYS</small><div class="cc-w">${show(r.wb, r.wa) || '<i>empty</i>'}</div>${mb.trim() ? `<div class="cc-sub">Mapped to <b>${esc(mb.trim())}</b></div>` : ''}</div></div>
     <div class="cc-legend"><span><mark>word</mark> only in this name</span><span><s>Inc</s> legal ending, ignored</span></div>
-    <div class="cc-checks">${r.checks.map(([t, d, s]) => `<div class="cc-ck ${s}"><i>${s === 'ok' ? '✓' : s === 'no' ? '✗' : '–'}</i><div><b>${t}</b><span>${d}</span></div></div>`).join('')}</div>`;
-  stat('done', `<span class="sc-tick">✓</span>Compare complete · <b>${r.pct}% match</b>`); }
+    <div class="cc-on" id="ccOnline"></div>
+    <div class="cc-checks" style="margin-top:14px">${r.checks.map(([t, d, s]) => `<div class="cc-ck ${s}"><i>${s === 'ok' ? '✓' : s === 'no' ? '✗' : '–'}</i><div><b>${t}</b><span>${d}</span></div></div>`).join('')}</div>`;
+  stat('done', `<span class="sc-tick">✓</span>Compare complete · <b>${r.pct}% match</b>`);
+  if (ra.trim() && rb.trim() && !(r.A1 === r.B1)) runOnline(ra, rb, r); else $('ccOnline').remove(); }
 $('ccGo').onclick = run; ['ccA', 'ccB', 'ccMA', 'ccMB'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') run(); }));
 $('ccSwap').onclick = () => { [['ccA', 'ccB'], ['ccMA', 'ccMB']].forEach(([x, y]) => { const t = $(x).value; $(x).value = $(y).value; $(y).value = t; }); run(); };
 $('ccClear').onclick = () => { ['ccA', 'ccB', 'ccMA', 'ccMB'].forEach(id => $(id).value = ''); $('ccOut').hidden = true; stat('', ''); };
