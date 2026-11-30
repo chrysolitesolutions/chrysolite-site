@@ -142,7 +142,7 @@ html,body{overflow-x:hidden}
 </style></head><body>
 <header class="top"><div class="brand"><img src="logo.png" alt=""><span>Chrysolite<small>Company checker</small></span></div><a class="back" href="portal.html#brief">Benchmarking Briefing →</a></header>
 <main>
-  <div><h1>Company checker</h1><p class="lead">Same employer? Compare the company in THE FILE SAYS with PUBLIC PROFILE SAYS. Inc, LLC, Ltd, Corp and similar endings are ignored. A parent company and its subsidiary are not the same, unless the names clearly refer to the same company or one is mapped to the other. Both companies are also looked up online to show whether one is a subsidiary of the other, they share a parent company (= Match), or there is no connection.</p></div>
+  <div><h1>Company checker</h1><p class="lead">Same employer? Compare the company in THE FILE SAYS with PUBLIC PROFILE SAYS. Inc, LLC, Ltd, Corp and similar endings are ignored. Both companies are also looked up online: the same company, a parent and its subsidiary, or two companies with the same parent company all count as a Match.</p></div>
   <div class="panel sc-in cc-in">
     <div class="sc-grid">
       <div class="f sc-side so"><label for="ccA" class="sc-lab"><span class="sc-badge">1</span><span>THE FILE SAYS <em>(SeekOut)</em></span></label><div class="sc-wm"><input id="ccA" placeholder="e.g. CIBC Wood Gundy" autocomplete="off"></div>
@@ -152,7 +152,7 @@ html,body{overflow-x:hidden}
     </div>
     <div class="row" id="ccRow" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-gem" type="button" id="ccGo">Compare</button><button class="btn btn-ghost" type="button" id="ccSwap">⇄ Swap</button><button class="btn btn-ghost" type="button" id="ccClear">Clear</button><span class="sc-status" id="ccStatus" role="status" aria-live="polite"></span></div>
     <div class="cc-ex" id="ccEx"><span>Try:</span></div>
-    <p class="cc-rule"><b>Rule: Same employer?</b> Ignore Inc, LLC, Ltd, Corp. A parent company and its subsidiary are <b>not</b> the same unless the names clearly refer to the same company, or one is mapped to the other (shown under the names): then they count as the same company. Two companies with the <b>same parent company</b> (found online) count as a Match.</p>
+    <p class="cc-rule"><b>Rule: Same employer?</b> Ignore Inc, LLC, Ltd, Corp. The same company, a <b>parent company and its subsidiary</b>, two companies with the <b>same parent company</b>, or one company <b>mapped</b> to the other (shown under the names) all count as the same employer = Match. Companies with no connection = Not a match.</p>
   </div>
   <div class="panel" id="ccOut" hidden></div>
 </main>
@@ -195,14 +195,14 @@ function compare(ra, rb, ma, mb){
   const tA = ka.join(''), tB = kb.join(''), d = lev(tA, tB), spell = !same && !sameTight && Math.min(tA.length, tB.length) >= 6 && d <= Math.max(1, Math.floor(Math.max(tA.length, tB.length) * 0.08)) && tA.slice(0, 3) === tB.slice(0, 3);
   if (spell) checks.push(['Only a small spelling difference', `${d} letter${d === 1 ? '' : 's'} differ`, 'ok']);
   const parent = !same && !sameTight && !genericOnly && shared.some(k => !GENERIC.has(k)) && (onlyA.some(k => !GENERIC.has(k)) || onlyB.some(k => !GENERIC.has(k)));
-  checks.push(['Same parent name, different business (parent / subsidiary)', parent ? `both start from “${esc(shared.filter(k => !GENERIC.has(k)).join(' '))}”, but “${esc([...onlyA, ...onlyB].filter(k => !GENERIC.has(k)).join(', '))}” names a different business` : 'no', parent ? 'no' : 'na']);
+  checks.push(['Shared name, different business (possible parent / subsidiary: see the online check)', parent ? `both have “${esc(shared.filter(k => !GENERIC.has(k)).join(' '))}”, but “${esc([...onlyA, ...onlyB].filter(k => !GENERIC.has(k)).join(', '))}” names a different business` : 'no', parent ? 'na' : 'na']);
   const jac = (shared.length * 2) / Math.max(1, ka.length + kb.length);
   if (same || sameTight) { ans = 'm'; pct = 100; why = 'Same company: the names are the same once capitals, punctuation and legal endings (Inc, LLC, Ltd, Corp) are ignored.'; }
   else if (mapHit) { ans = 'm'; pct = 95; why = 'One company is mapped to the other (shown under the names), so they count as the same company.'; }
   else if (shortHit) { ans = 'm'; pct = 95; why = 'One name is the short form of the other, so it is the same company.'; }
   else if (genericOnly) { ans = 'm'; pct = 90; why = 'The names clearly refer to the same company: only “' + esc([...onlyA, ...onlyB].join(', ')) + '” differs, a place or group word.'; }
   else if (spell) { ans = 'm'; pct = 90; why = 'The names clearly refer to the same company: only a small spelling difference.'; }
-  else if (parent) { ans = 'n'; pct = Math.round(jac * 60); why = 'Same parent name, but a different business: “' + esc(ra.trim()) + '” and “' + esc(rb.trim()) + '” are not the same company (parent / subsidiary). It would count as the same only if one is mapped to the other under the names.'; }
+  else if (parent) { ans = 'n'; pct = Math.round(jac * 60); why = 'The names share “' + esc(shared.filter(k => !GENERIC.has(k)).join(' ')) + '” but name a different business. The online check below looks for a parent / subsidiary connection: if one is found, it is a Match.'; }
   else { ans = 'n'; pct = Math.round(jac * 40); why = 'Different companies.'; }
   return {ans, pct, why, checks, wa, wb, onlyA, onlyB, A1, B1};
 }
@@ -252,7 +252,9 @@ async function runOnline(ra, rb, r){ const box = $('ccOnline'), me = ++onSeq; if
   let note = '';
   if (o.kind === 'same' && r.ans !== 'm') { note = '<p class="hint" style="margin:0"><b>The suggested answer above was changed to Match:</b> both names are the same company in the online record (for example a short name, an old name or another spelling).</p>'; setVerdict('m', 95, 'Same company: the online company record shows that both names are the same company.'); }
   else if (o.kind === 'sister') { note = `<p class="hint" style="margin:0"><b>Same parent company counts as a Match.</b>${r.ans !== 'm' ? ' The suggested answer above was changed to Match.' : ''}</p>`; if (r.ans !== 'm') setVerdict('m', 90, 'Same parent company: the online record shows both belong to ' + lab(o.common) + ', so they count as the same employer.'); }
-  else if (o.kind === 'parent') note = `<p class="hint" style="margin:0"><b>Connected, but not the same company:</b> by the rule, a parent company and its subsidiary count as the same employer only if the names clearly refer to the same company, or one is mapped to the other under the names.${r.ans === 'm' ? '' : ' The suggested answer stays <b>Not a match</b> unless they are mapped.'}</p>`;
+  else if (o.kind === 'parent') { note = `<p class="hint" style="margin:0"><b>A parent company and its subsidiary count as a Match.</b>${r.ans !== 'm' ? ' The suggested answer above was changed to Match.' : ''}</p>`; if (r.ans !== 'm') setVerdict('m', 90, 'Parent and subsidiary: the online record shows ' + o.text.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&') + ', so they count as the same employer.'); }
+  else if (o.kind === 'notfound' && r.ans !== 'm') note = '<p class="hint" style="margin:0">If you find that one is a subsidiary of the other, or they have the same parent company, the answer is <b>Match</b>.</p>';
+  else if (o.kind === 'none' && r.ans !== 'm') note = '<p class="hint" style="margin:0">No connection in the online record. If you find one (subsidiary or same parent company), the answer is <b>Match</b>.</p>';
   box.innerHTML = `<h4>🌐 Online check <small>source: Wikidata, the free database behind Wikipedia · check the links if unsure</small></h4>${rel}${o.kind === 'notfound' ? '' : `<div class="cc-ent">${entBox('THE FILE SAYS', o.fa, o.pa)}${entBox('PUBLIC PROFILE SAYS', o.fb, o.pb)}</div>`}${note}<p class="hint" style="margin:0"><a href="${g}" target="_blank" rel="noopener">Search for a connection on Google ↗</a></p>`; }
 function setVerdict(ans, pct, why){ const v = document.querySelector('#ccOut .sc-verdict'); if (!v) return; v.querySelector('.bf-a').outerHTML = A[ans]; v.querySelector('p').textContent = why;
   const col = pct >= 80 ? '#5a9a1a' : pct >= 50 ? '#eda100' : '#e2513b', ring = 2 * Math.PI * 34, c = document.querySelectorAll('#ccOut .sc-ring circle')[1]; c.setAttribute('stroke', col); c.setAttribute('stroke-dashoffset', ring * (1 - pct / 100)); document.querySelector('#ccOut .sc-ring b').textContent = pct + '%';
