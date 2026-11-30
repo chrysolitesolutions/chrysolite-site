@@ -142,7 +142,7 @@ html,body{overflow-x:hidden}
 </style></head><body>
 <header class="top"><div class="brand"><img src="logo.png" alt=""><span>Chrysolite<small>Company checker</small></span></div><a class="back" href="portal.html#brief">Benchmarking Briefing →</a></header>
 <main>
-  <div><h1>Company checker</h1><p class="lead">Same employer? Compare the company in THE FILE SAYS with PUBLIC PROFILE SAYS. Inc, LLC, Ltd, Corp and similar endings are ignored. A parent company and its subsidiary are not the same, unless the names clearly refer to the same company or one is mapped to the other. Both companies are also looked up online to show whether one is a subsidiary of the other, they share a parent company, or there is no connection.</p></div>
+  <div><h1>Company checker</h1><p class="lead">Same employer? Compare the company in THE FILE SAYS with PUBLIC PROFILE SAYS. Inc, LLC, Ltd, Corp and similar endings are ignored. A parent company and its subsidiary are not the same, unless the names clearly refer to the same company or one is mapped to the other. Both companies are also looked up online to show whether one is a subsidiary of the other, they share a parent company (= Match), or there is no connection.</p></div>
   <div class="panel sc-in cc-in">
     <div class="sc-grid">
       <div class="f sc-side so"><label for="ccA" class="sc-lab"><span class="sc-badge">1</span><span>THE FILE SAYS <em>(SeekOut)</em></span></label><div class="sc-wm"><input id="ccA" placeholder="e.g. CIBC Wood Gundy" autocomplete="off"></div>
@@ -152,7 +152,7 @@ html,body{overflow-x:hidden}
     </div>
     <div class="row" id="ccRow" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-gem" type="button" id="ccGo">Compare</button><button class="btn btn-ghost" type="button" id="ccSwap">⇄ Swap</button><button class="btn btn-ghost" type="button" id="ccClear">Clear</button><span class="sc-status" id="ccStatus" role="status" aria-live="polite"></span></div>
     <div class="cc-ex" id="ccEx"><span>Try:</span></div>
-    <p class="cc-rule"><b>Rule: Same employer?</b> Ignore Inc, LLC, Ltd, Corp. A parent company and its subsidiary are <b>not</b> the same unless the names clearly refer to the same company, or one is mapped to the other (shown under the names): then they count as the same company.</p>
+    <p class="cc-rule"><b>Rule: Same employer?</b> Ignore Inc, LLC, Ltd, Corp. A parent company and its subsidiary are <b>not</b> the same unless the names clearly refer to the same company, or one is mapped to the other (shown under the names): then they count as the same company. Two companies with the <b>same parent company</b> (found online) count as a Match.</p>
   </div>
   <div class="panel" id="ccOut" hidden></div>
 </main>
@@ -235,9 +235,9 @@ async function online(ra, rb){ const [fa, fb] = await Promise.all([wdFind(ra), w
   else if (downB.includes(fa.id)) { kind = 'parent'; text = esc(lab(fa.id)) + ' is a subsidiary of ' + esc(lab(fb.id)); sub = esc(lab(fb.id)) + ' lists it as a subsidiary.'; }
   else if (downA.includes(fb.id)) { kind = 'parent'; text = esc(lab(fb.id)) + ' is a subsidiary of ' + esc(lab(fa.id)); sub = esc(lab(fa.id)) + ' lists it as a subsidiary.'; }
   else { const common = Object.keys(pa).filter(x => x !== fa.id && pb[x] && x !== fb.id).sort((x, y) => pa[x].length + pb[x].length - pa[y].length - pb[y].length)[0];
-    if (common) { kind = 'sister'; text = 'Same parent company: both belong to ' + esc(lab(common)); sub = chainTxt(pa[common]) + '<br>' + chainTxt(pb[common]); }
+    if (common) { kind = 'sister'; var commonId = common; text = 'Same parent company: both belong to ' + esc(lab(common)); sub = chainTxt(pa[common]) + '<br>' + chainTxt(pb[common]); }
     else { kind = 'none'; text = 'No connection found online'; sub = 'Neither company is recorded as the parent, owner or subsidiary of the other, and they share no parent company.'; } }
-  return {kind, text, sub, fa, fb, pa, pb}; }
+  return {kind, text, sub, fa, fb, pa, pb, common: typeof commonId === 'undefined' ? null : commonId}; }
 function entBox(side, f, path){ if (!f) return `<div><small>${side}</small><br><b>Not found online</b></div>`; const e = ents[f.id] || {}, wp = e.sitelinks && e.sitelinks.enwiki && e.sitelinks.enwiki.url, up = Object.values(path || {}).filter(p => p.length === 2).map(p => p[1]);
   return `<div><small>${side}</small><br><b>${esc(lab(f.id))}</b><div>${esc(f.desc || '')}</div><div class="cc-chain">${up.length ? 'Parent / owner: <b>' + up.map(x => esc(lab(x))).join(', ') + '</b>' : 'No parent company recorded'}</div><div style="margin-top:6px"><a href="https://www.wikidata.org/wiki/${f.id}" target="_blank" rel="noopener">Wikidata ↗</a>${wp ? ` · <a href="${esc(wp)}" target="_blank" rel="noopener">Wikipedia ↗</a>` : ''}</div></div>`; }
 let onSeq = 0;
@@ -251,7 +251,8 @@ async function runOnline(ra, rb, r){ const box = $('ccOnline'), me = ++onSeq; if
     : `<div class="cc-rel ${o.kind === 'same' ? 'same' : o.kind === 'none' ? 'none' : 'link'}">${o.kind === 'same' ? '✓ ' : o.kind === 'none' ? '' : '🔗 '}${o.text}<span>${o.sub}</span></div>`;
   let note = '';
   if (o.kind === 'same' && r.ans !== 'm') { note = '<p class="hint" style="margin:0"><b>The suggested answer above was changed to Match:</b> both names are the same company in the online record (for example a short name, an old name or another spelling).</p>'; setVerdict('m', 95, 'Same company: the online company record shows that both names are the same company.'); }
-  else if (o.kind === 'parent' || o.kind === 'sister') note = `<p class="hint" style="margin:0"><b>Connected, but not the same company:</b> by the rule, a parent company and its subsidiary (or two companies of the same group) count as the same employer only if the names clearly refer to the same company, or one is mapped to the other under the names.${r.ans === 'm' ? '' : ' The suggested answer stays <b>Not a match</b> unless they are mapped.'}</p>`;
+  else if (o.kind === 'sister') { note = `<p class="hint" style="margin:0"><b>Same parent company counts as a Match.</b>${r.ans !== 'm' ? ' The suggested answer above was changed to Match.' : ''}</p>`; if (r.ans !== 'm') setVerdict('m', 90, 'Same parent company: the online record shows both belong to ' + lab(o.common) + ', so they count as the same employer.'); }
+  else if (o.kind === 'parent') note = `<p class="hint" style="margin:0"><b>Connected, but not the same company:</b> by the rule, a parent company and its subsidiary count as the same employer only if the names clearly refer to the same company, or one is mapped to the other under the names.${r.ans === 'm' ? '' : ' The suggested answer stays <b>Not a match</b> unless they are mapped.'}</p>`;
   box.innerHTML = `<h4>🌐 Online check <small>source: Wikidata, the free database behind Wikipedia · check the links if unsure</small></h4>${rel}${o.kind === 'notfound' ? '' : `<div class="cc-ent">${entBox('THE FILE SAYS', o.fa, o.pa)}${entBox('PUBLIC PROFILE SAYS', o.fb, o.pb)}</div>`}${note}<p class="hint" style="margin:0"><a href="${g}" target="_blank" rel="noopener">Search for a connection on Google ↗</a></p>`; }
 function setVerdict(ans, pct, why){ const v = document.querySelector('#ccOut .sc-verdict'); if (!v) return; v.querySelector('.bf-a').outerHTML = A[ans]; v.querySelector('p').textContent = why;
   const col = pct >= 80 ? '#5a9a1a' : pct >= 50 ? '#eda100' : '#e2513b', ring = 2 * Math.PI * 34, c = document.querySelectorAll('#ccOut .sc-ring circle')[1]; c.setAttribute('stroke', col); c.setAttribute('stroke-dashoffset', ring * (1 - pct / 100)); document.querySelector('#ccOut .sc-ring b').textContent = pct + '%';
