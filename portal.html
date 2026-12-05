@@ -603,6 +603,12 @@ button.pf-it{cursor:pointer;text-align:left;font:inherit;color:var(--ink);width:
 @media(max-width:760px){.tk-plan thead{display:none}.tk-plan tr{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}.tk-plan td:first-child{grid-column:1/-1}.tk-plan td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--ink-soft)}}
 .ps-ck.st-risk{background:color-mix(in srgb,var(--off) 7%,var(--surface));border-color:color-mix(in srgb,var(--off) 35%,var(--line))}.ps-ck.st-late{background:color-mix(in srgb,var(--off) 10%,var(--surface));border-color:color-mix(in srgb,var(--off) 45%,var(--line))}.ps-ck.st-planned{opacity:.85}
 .ps-ckg .tk-t{grid-column:span 2!important;border-top:0!important;padding-top:0!important;display:block!important}.ps-ckg .tk-t b{display:block}.tk-mood{font-size:1.25em;line-height:1;vertical-align:-1px;margin-left:2px}
+.ps-lots{display:grid;gap:12px;padding:16px 20px}.lt-h{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}.lt-h h3{margin:0;font:800 18px var(--display)}.lt-h h3 span{font:500 13px var(--body);color:var(--ink-soft);margin-left:6px}
+.lt-sum{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;color:var(--ink-soft)}.lt-sum b{color:var(--ink);font-size:15px}.lt-btns{display:flex;gap:8px;flex-wrap:wrap}
+.lt-chips{display:flex;gap:8px;flex-wrap:wrap}.lt-chip{display:grid;gap:1px;padding:8px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);min-width:150px}.lt-chip b{font:800 14px var(--display)}.lt-chip span{font-size:12px;color:var(--ink-soft)}
+.lt-chip.done{background:color-mix(in srgb,#3d9a2c 8%,var(--surface));border-color:color-mix(in srgb,#3d9a2c 35%,var(--line))}.lt-chip.done b{color:#2d6e1f}.lt-chip.cur{border-color:var(--gem);box-shadow:0 0 0 3px color-mix(in srgb,var(--gem) 22%,transparent)}.lt-chip .lt-mini{height:5px;border-radius:999px;background:var(--surface-2);overflow:hidden;margin-top:5px}.lt-chip .lt-mini i{display:block;height:100%;background:var(--gem)}.lt-chip.done .lt-mini i{background:#3d9a2c}
+.lt-tab{width:100%;border-collapse:collapse;font-size:13px}.lt-tab th{text-align:left;font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);padding:6px 8px;border-bottom:1px solid var(--line)}.lt-tab td{padding:7px 8px;border-bottom:1px solid var(--line)}.lt-tab th.n{text-align:right}.lt-tab td.n{text-align:right;font-variant-numeric:tabular-nums}.lt-tab tr.cur td{background:color-mix(in srgb,var(--gem) 8%,transparent)}
+.ov-lot{font:700 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--gem-ink);margin-bottom:2px}
 .ps-ov{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(200px,auto);gap:22px;align-items:center;margin:0 0 14px}.ps-ov:empty{display:none}
 .ov-ring{--p:0;width:112px;height:112px;border-radius:50%;background:conic-gradient(var(--gem) calc(var(--p) * 1%),var(--surface-2) 0);display:grid;place-items:center;align-content:center;position:relative}.ov-ring::before{content:"";position:absolute;inset:11px;border-radius:50%;background:var(--surface)}
 .ov-ring b,.ov-ring span{position:relative}.ov-ring b{font:800 28px var(--display)}.ov-ring span{font-size:12px;color:var(--ink-soft);margin-top:-3px}
@@ -1453,6 +1459,7 @@ td .neg,.td-neg{color:#b23a26;font-weight:700}.ps-spd{display:flex;align-items:c
     <section class="view" data-view="pstat" hidden>
       <div class="vhead"><div><h1>Project Status</h1><p>Files waiting, what the team did each day, speed, and whether we will make the deadline.</p></div><div class="row" style="gap:8px;align-items:center"><input type="month" id="psMonth" aria-label="Month"><button class="btn btn-ghost" type="button" id="psLog">✎ My numbers</button></div></div>
       <div class="msg warn" id="psNoPlan" hidden></div>
+      <div class="panel ps-lots" id="psLots" hidden></div>
       <div class="panel ps-ov" id="psHero"></div>
       <div class="ps-kpis" id="psKpis"></div>
       <div class="panel ps-attn" id="psAlerts" hidden></div>
@@ -4993,6 +5000,21 @@ function stat(m){ const plan = planFor(m), today = todayStr(), mStart = m + '-01
   const target = +(plan && plan.teamTarget) || TEAM_TARGET;
   return {m, plan, deadline, daysLeft, per, team, mStart, until, recent: withData, baseD, today, target}; }
 
+// ----- data lots: the client sends a lot of files; when the team has finished it, the next lot is loaded -----
+// stored in projPlan/lots {list: [{n, start, files: {prof, email, phone}, offset (already done that day when the lot was added), status: 'open' | 'done', closedOn, doneAtClose, leftAtClose}]}
+const PEND = () => CHECKS.filter(c => c.pend);
+const lotsAll = () => ((projPlans.lots && projPlans.lots.list) || []).slice().sort((a, b) => a.n - b.n);
+const lotTot = o => PEND().reduce((a, c) => a + (+(o || {})[c.k] || 0), 0);
+function lotStat(L, S){ const today = todayStr(), closed = L.status === 'done', end = closed ? (L.closedOn || today) : today, done = {}, left = {};
+  // the open lot follows the dashboard's waiting numbers (so admin corrections count); a closed lot keeps what was recorded when it was closed
+  const live = !closed && S && S.baseD && S.baseD >= L.start && S.m === monthKey(new Date());
+  PEND().forEach(c => { const f = +(L.files || {})[c.k] || 0; let d;
+    if (closed && L.doneAtClose) d = +L.doneAtClose[c.k] || 0;
+    else if (live) { const x = S.per.find(q => q.k === c.k); d = x && x.remaining != null ? f - x.remaining : 0; }
+    else d = doneBetween(c.k, L.start, end) - (+(L.offset || {})[c.k] || 0);
+    d = Math.max(0, Math.min(f, d)); done[c.k] = d; left[c.k] = f - d; });
+  const days = Math.max(1, workdaysBetween(L.start, end)), doneT = lotTot(done);
+  return {...L, total: lotTot(L.files), done, left, doneT, leftT: lotTot(left), end, days, perDay: doneT / days}; }
 // ----- the page -----
 const fmtN = n => n == null ? '—' : Math.round(n).toLocaleString();
 const fdS = d => new Date(d + 'T00:00').toLocaleDateString(undefined, {day: 'numeric', month: 'short'});
@@ -5002,7 +5024,7 @@ const psPill = x => ({rev: ['info', 'Review work'], done: ['ok', '✓ Done'], no
 const tmF = v => v == null ? '—' : (v < 10 ? v.toFixed(1) : Math.round(v)) + ' min';
 let psSel = null, psAttnAll = false, psDay = null, fxMode = null;
 // admin corrections: one person's numbers for a day, or the files waiting for each task (to match the system)
-const fxOpen = (t, sub, rows) => { $('fxT').textContent = t; $('fxSub').textContent = sub; $('fxRows').innerHTML = rows; $('fxErr').hidden = true; const d = $('fxDlg'); try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } };
+const fxOpen = (t, sub, rows) => { $('fxSave').textContent = 'Save'; $('fxT').textContent = t; $('fxSub').textContent = sub; $('fxRows').innerHTML = rows; $('fxErr').hidden = true; const d = $('fxDlg'); try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } };
 const fxRow = (lab, key, val, sm, c) => `<label class="wl-row"><span class="wl-dot" style="background:${c || '#9aa'}"></span><span>${lab}${sm ? ` <small>${sm}</small>` : ''}</span><input type="number" min="0" max="50000" inputmode="numeric" data-fx="${key}" value="${val == null ? '' : val}" placeholder="0"></label>`;
 document.addEventListener('click', e => { const b = e.target.closest('[data-wledit]'); if (!b || !isAdmin) return; const key = b.dataset.wledit, d = b.dataset.wlday, p2 = accounts.find(a => a.key === key) || {name: key}, x = wlDay(key, d) || {};
   fxMode = {kind: 'day', key, d, name: p2.name, email: p2.email || key};
@@ -5012,8 +5034,34 @@ $('psFixW').onclick = () => { if (!isAdmin) return; const m = $('psMonth').value
   fxMode = {kind: 'wait', m};
   fxOpen('Correct waiting numbers', 'Enter how many files are waiting right now in the system for each task. Today\'s numbers already entered are kept; the dashboard counts from these numbers from now on.',
     S.per.filter(x => x.pend).map(x => fxRow(x.n, x.k, x.remaining, x.remaining != null ? 'the portal shows ' + fmtN(x.remaining) : 'not tracked yet', x.c)).join('')); };
+function lotAddOpen(n){ if (!isAdmin) return; const S = stat(monthKey(new Date())), TK = (S.plan && S.plan.tasks) || {};
+  fxMode = {kind: 'lotAdd', n};
+  fxOpen('Add Data Lot ' + n, 'Enter how many files the client sent in this lot for each review. The dashboard counts down from these numbers as the team logs its daily work. Deadlines are optional: they update the task deadlines in Month plan.',
+    `<label class="wl-row"><span></span><span>Lot number</span><input type="number" min="1" data-lt="n" value="${n}"></label><label class="wl-row" style="grid-template-columns:auto 1fr 160px"><span></span><span>Received / start counting on</span><input type="date" data-lt="start" value="${todayStr()}"></label>
+    <div class="wl-row" style="grid-template-columns:auto 1fr 110px 160px;border:0;padding-top:0;padding-bottom:0"><span></span><span class="hint">Review</span><span class="hint">Files</span><span class="hint">Deadline (optional)</span></div>`
+    + PEND().map(c => `<div class="wl-row" style="grid-template-columns:auto 1fr 110px 160px"><span class="wl-dot" style="background:${c.c}"></span><span>${c.n}</span><input type="number" min="0" max="500000" inputmode="numeric" data-lt="f_${c.k}" placeholder="files"><input type="date" data-lt="d_${c.k}" value="${(TK[c.k] || {}).deadline || ''}" title="Deadline (optional)"></div>`).join('')); $('fxSave').textContent = 'Add Lot ' + n; }
+function lotCloseOpen(L){ if (!isAdmin) return; fxMode = {kind: 'lotClose', n: L.n};
+  fxOpen('Mark Data Lot ' + L.n + ' complete', L.leftT ? `${fmtN(L.doneT)} of ${fmtN(L.total)} files are done; the dashboard still shows ${fmtN(L.leftT)} waiting. If the client's system shows the lot finished, mark it complete: the lot closes with the numbers below.` : `All ${fmtN(L.total)} files are done. Mark the lot complete, then add the next lot.`,
+    PEND().filter(c => +(L.files || {})[c.k]).map(c => `<div class="wl-row" style="grid-template-columns:auto 1fr auto"><span class="wl-dot" style="background:${c.c}"></span><span>${c.n}</span><b>${fmtN(L.done[c.k])} / ${fmtN(+(L.files || {})[c.k] || 0)} done</b></div>`).join('')); window.__ltClose = L; $('fxSave').textContent = '✓ Mark Lot ' + L.n + ' complete'; }
+async function lotSave(){ const err = $('fxErr'), get = k => { const i = $('fxRows').querySelector(`[data-lt="${k}"]`); return i ? i.value.trim() : ''; }, list = lotsAll(), today = todayStr();
+  if (fxMode.kind === 'lotAdd') { const n = +get('n'), start = get('start') || today, files = {}, dls = {};
+    if (!(n > 0) || list.some(L => L.n === n)) { err.textContent = 'Use a new lot number.'; err.hidden = false; return false; }
+    for (const c of PEND()) { const v = get('f_' + c.k); if (v !== '' && !/^\d+$/.test(v)) { err.textContent = 'Use whole numbers only.'; err.hidden = false; return false; } files[c.k] = +v || 0; if (get('d_' + c.k)) dls[c.k] = get('d_' + c.k); }
+    if (!lotTot(files)) { err.textContent = 'Enter the number of files for at least one review.'; err.hidden = false; return false; }
+    // work already logged on the start day belongs to the previous lot
+    const offset = {}; PEND().forEach(c => offset[c.k] = start === today ? teamDone(today, c.k) : 0);
+    const L = {n, start, files, offset, status: 'open', at: new Date().toISOString(), by: me ? me.name : 'Admin'};
+    await db.doc('projPlan/lots').set({list: list.concat(L), updatedAt: L.at});
+    // the dashboard's waiting numbers start again from this lot (same as "Correct waiting numbers"); deadlines go to the task plan
+    const m = start.slice(0, 7), cur = projPlans[m] || {month: m, deadline: Object.values(dls).sort().pop() || ymd(new Date(+m.slice(0, 4), +m.slice(5, 7), 0))}, tasks = {...(cur.tasks || {})};
+    Object.entries(dls).forEach(([k, d]) => tasks[k] = {...(tasks[k] || {}), start, deadline: d});
+    const snap = {}; PEND().forEach(c => snap[c.k] = files[c.k] + (offset[c.k] || 0));
+    await db.doc('projPlan/' + m).set({...cur, tasks, snaps: {...(cur.snaps || {}), [start]: snap}, by: me ? me.name : 'Admin', updatedAt: new Date().toISOString()}); toast('Data Lot ' + n + ' added'); return true; }
+  if (fxMode.kind === 'lotClose') { const L = window.__ltClose; if (!L) return true;
+    await db.doc('projPlan/lots').set({list: list.map(x => x.n === L.n ? {...x, status: 'done', closedOn: today, closedAt: new Date().toISOString(), closedBy: me ? me.name : 'Admin', doneAtClose: L.done, leftAtClose: L.left} : x), updatedAt: new Date().toISOString()}); toast('Data Lot ' + L.n + ' marked complete'); return true; } }
 $('fxX').onclick = () => $('fxDlg').close();
 $('fxForm').addEventListener('submit', async e => { e.preventDefault(); if (!isAdmin || !fxMode) return; const err = $('fxErr'), vals = {};
+  if (/^lot/.test(fxMode.kind)) { $('fxSave').disabled = true; try { if (await lotSave()) { $('fxDlg').close(); renderPstat(); } } catch (x) { err.textContent = 'It couldn\'t be saved (' + ((x && x.code) || 'error') + ').'; err.hidden = false; } finally { $('fxSave').disabled = false; } return; }
   for (const i of $('fxRows').querySelectorAll('[data-fx]')) { const v = i.value.trim(); if (v === '') { vals[i.dataset.fx] = null; continue; } if (!/^\d+$/.test(v)) { err.textContent = 'Use whole numbers only.'; err.hidden = false; i.focus(); return; } vals[i.dataset.fx] = +v; }
   $('fxSave').disabled = true;
   try { if (fxMode.kind === 'day') { const {key, d} = fxMode, cur = workAll[key] || {}, days = {...(cur.days || {})}, x = {...(days[d] || {})};
@@ -5048,19 +5096,35 @@ function renderPstat(){ const v = document.querySelector('.view[data-view="pstat
   $('psAlerts').innerHTML = al.length ? `<div class="attn-h"><b>Needs attention</b><span>${nb ? `<span class="pill off">${nb} urgent</span>` : ''}${al.length - nb ? `<span class="pill warn">${al.length - nb} to watch</span>` : ''}</span></div>
     <div class="attn-l${psAttnAll ? ' all' : ''}">${al.map(([c, t], i) => `<div class="attn ${c}${i >= 4 ? ' x' : ''}">${t}</div>`).join('')}</div>${more ? `<button type="button" class="linkbtn" id="psAttnMore">${psAttnAll ? 'Show fewer' : 'Show all ' + al.length}</button>` : ''}` : '';
   $('psAlerts').hidden = !al.length; if ($('psAttnMore')) $('psAttnMore').onclick = () => { psAttnAll = !psAttnAll; renderPstat(); };
-  const pc = T.total ? Math.round((T.total - T.remaining) / T.total * 100) : 0, tp = Math.round(T.expPct || 0);
+  // data lots: the hero shows the lot being worked on; the month keeps its total
+  const LOTS = lotsAll(), mSel = S.m, curM = mSel === monthKey(new Date()), lotsM = LOTS.filter(L => L.start.slice(0, 7) === mSel || (L.status !== 'done' && curM) || (L.closedOn || '').slice(0, 7) === mSel).map(L => lotStat(L, S));
+  const openLot = LOTS.find(L => L.status !== 'done'), curLot = curM && openLot ? lotStat(openLot, S) : null;
+  $('psLots').hidden = !(isAdmin || lotsM.length); if (!$('psLots').hidden) {
+    const LC = PEND().filter(c => lotsM.some(L => +(L.files || {})[c.k])), sn = c => c.n.replace(/ number/i, '').replace(/ review$/i, '');
+    const recv = lotsM.reduce((a, L) => a + L.total, 0), doneM = lotsM.reduce((a, L) => a + L.doneT, 0), nDone = lotsM.filter(L => L.status === 'done').length, next = (LOTS.length ? LOTS[LOTS.length - 1].n : 0) + 1;
+    $('psLots').innerHTML = `<div class="lt-h"><h3>Data lots<span>${new Date(mSel + '-01T00:00').toLocaleDateString(undefined, {month: 'long', year: 'numeric'})}</span></h3>
+      <div class="lt-sum"><span><b>${lotsM.length}</b> lot${lotsM.length === 1 ? '' : 's'} this month</span><span><b>${fmtN(recv)}</b> files received</span><span><b>${fmtN(doneM)}</b> done</span><span><b>${nDone}</b> completed</span></div>
+      ${isAdmin ? `<div class="lt-btns">${openLot ? `<button class="btn btn-ghost" type="button" id="ltClose">✓ Mark Lot ${openLot.n} complete</button>` : ''}<button class="btn ${openLot ? 'btn-ghost' : 'btn-gem'}" type="button" id="ltAdd"${openLot ? ' disabled title="Mark the current lot complete first"' : ''}>+ Add Lot ${next}</button></div>` : ''}</div>
+      ${lotsM.length ? `<div class="lt-chips">${lotsM.map(L => `<div class="lt-chip${L.status === 'done' ? ' done' : ' cur'}"><b>${L.status === 'done' ? '✓ ' : '● '}Data Lot ${L.n}</b><span>${L.status === 'done' ? fdS(L.start) + ' – ' + fdS(L.closedOn) + ' · ' + fmtN(L.total) + ' files' : 'In progress · ' + fmtN(L.leftT) + ' of ' + fmtN(L.total) + ' left'}</span><div class="lt-mini"><i style="width:${L.total ? Math.round(L.doneT / L.total * 100) : 0}%"></i></div></div>`).join('')}</div>
+      <div class="tbl"><table class="lt-tab"><thead><tr><th>Lot</th><th>Received</th><th>Completed</th>${LC.map(c => `<th class="n">${sn(c)}</th>`).join('')}<th class="n">Files</th><th class="n">Done</th><th class="n">Left</th><th class="n">Days</th><th class="n">Avg / day</th></tr></thead><tbody>
+        ${lotsM.map(L => `<tr class="${L.status === 'done' ? '' : 'cur'}"><td><b>Lot ${L.n}</b></td><td>${fdW(L.start)}</td><td>${L.status === 'done' ? fdW(L.closedOn) : '<span class="pill warn">In progress</span>'}</td>${LC.map(c => `<td class="n">${fmtN(+(L.files || {})[c.k] || 0)}</td>`).join('')}<td class="n"><b>${fmtN(L.total)}</b></td><td class="n">${fmtN(L.doneT)}</td><td class="n">${L.leftT ? fmtN(L.leftT) : '—'}</td><td class="n">${L.days}</td><td class="n">${fmtN(L.perDay)}</td></tr>`).join('')}
+        <tr><td><b>Month</b></td><td colspan="2"></td>${LC.map(c => `<td class="n">${fmtN(lotsM.reduce((a, L) => a + (+(L.files || {})[c.k] || 0), 0))}</td>`).join('')}<td class="n"><b>${fmtN(recv)}</b></td><td class="n"><b>${fmtN(doneM)}</b></td><td class="n">${fmtN(lotsM.reduce((a, L) => a + L.leftT, 0))}</td><td colspan="2"></td></tr></tbody></table></div>`
+      : `<p class="hint" style="margin:0">${isAdmin ? 'No lots yet. When the client sends files, press <b>+ Add Lot ' + next + '</b> and enter how many files came in for each review.' : 'No lots this month.'}</p>`}`;
+    if ($('ltAdd')) $('ltAdd').onclick = () => lotAddOpen(next); if ($('ltClose')) $('ltClose').onclick = () => lotCloseOpen(lotStat(openLot, S)); }
+  const HT = curLot ? {total: curLot.total, remaining: curLot.leftT} : T;
+  const pc = HT.total ? Math.round((HT.total - HT.remaining) / HT.total * 100) : 0, tp = curLot ? Math.round(Math.min(1, workdaysBetween(curLot.start, addDays(S.today, -1)) / Math.max(1, workdaysBetween(curLot.start, S.deadline))) * 100) : Math.round(T.expPct || 0);
   const ovStatus = T.remaining === 0 ? ['ok', '✓ All done'] : !T.spd ? ['warn', 'No speed yet'] : T.lateTasks.length ? ['off', T.lateTasks.length + ' task' + (T.lateTasks.length === 1 ? '' : 's') + ' late'] : T.behind > 0 ? ['warn', 'Behind'] : ['ok', 'On track'];
   $('psHero').innerHTML = S.plan ? `<div class="ov-ring" style="--p:${pc}"><b>${pc}%</b><span>done</span></div>
-    <div class="ov-m"><div class="ov-h"><b>${fmtN(T.total - T.remaining)} <span>of ${fmtN(T.total)} files done</span></b><span class="pill ${ovStatus[0]}">${ovStatus[1]}</span></div>
+    <div class="ov-m">${curLot ? `<div class="ov-lot">Data Lot ${curLot.n} · received ${fdW(curLot.start)}</div>` : ''}<div class="ov-h"><b>${fmtN(HT.total - HT.remaining)} <span>of ${fmtN(HT.total)} files done${curLot ? ' in this lot' : ''}</span></b><span class="pill ${ovStatus[0]}">${ovStatus[1]}</span></div>
       <div class="ov-bar" title="Done ${pc}% · plan for today ${tp}%"><i style="width:${pc}%"></i>${tp > 0 ? `<em style="left:${Math.min(100, tp)}%"></em>` : ''}</div>
-      <div class="ov-leg"><span><i class="d"></i>Done ${pc}%</span>${tp > 0 ? `<span><i class="p"></i>Plan for today ${tp}%</span>` : '<span class="hint">Tasks start today: the plan line appears from tomorrow</span>'}<span><b>${fmtN(T.remaining)}</b> still waiting</span></div>
+      <div class="ov-leg"><span><i class="d"></i>Done ${pc}%</span>${tp > 0 ? `<span><i class="p"></i>Plan for today ${tp}%</span>` : '<span class="hint">Tasks start today: the plan line appears from tomorrow</span>'}<span><b>${fmtN(HT.remaining)}</b> still waiting${curLot ? ' in Lot ' + curLot.n : ''}</span></div>
       ${tp > 0 ? `<small class="${pc >= tp ? 'ov-ok' : 'ov-bad'}">${pc >= tp ? '✓ Ahead of the task plan' : '⚠ Behind the task plan by ' + (tp - pc) + '%'}</small>` : ''}</div>
     <div class="ov-r"><span>Deadlines</span>${S.per.filter(x => x.pend && x.base).map(x => `<div class="ov-dl${x.late || x.finishLate ? ' bad' : x.remaining === 0 ? ' good' : ''}"><i style="background:${x.c}"></i><em>${x.n}</em><b>${x.remaining === 0 ? '✓ Done' : fdW(x.dl)}</b></div>`).join('') || '<small>Set them in Month plan</small>'}</div>` : '';
   $('psDl').textContent = 'Each task has its own start and deadline · last task due ' + fdS(S.deadline) + (S.baseD ? ' · waiting numbers from ' + fdS(S.baseD) : '');
   const status = T.remaining === 0 ? ['ok', '✓ All done'] : T.remaining == null ? ['', 'Add the month plan'] : !T.spd ? ['warn', 'No speed yet'] : T.lateTasks.length ? ['off', T.lateTasks.length + ' task' + (T.lateTasks.length === 1 ? '' : 's') + ' late'] : T.behind > 0 ? ['warn', 'Behind by ' + fmtN(T.behind)] : ['ok', 'On track'];
   const tpf = T.minPerFile, tpn = T.minNeeded, tgt = S.target;
   $('psKpis').innerHTML = [
-    ['Files still waiting', fmtN(T.remaining), 'across all reviews', ''],
+    ['Files still waiting', fmtN(curLot ? curLot.leftT : T.remaining), curLot ? 'in Data Lot ' + curLot.n + ' · of ' + fmtN(curLot.total) : 'across all reviews', ''],
     ['Done today', fmtN(T.today), fmtN(T.done) + ' this month', ''],
     ['Team speed', T.spd ? fmtN(T.spd) + '<small>/day</small>' : '—', S.recent.length ? 'average of ' + S.recent.length + ' working day' + (S.recent.length === 1 ? '' : 's') : 'no numbers yet', T.spd ? (T.spd >= tgt ? 'good' : 'bad') : ''],
     ['Needed per day', fmtN(tgt) + '<small>/day</small>', 'team daily target' + (T.need ? ' · ' + fmtN(T.need) + '/day keeps every deadline' : ''), T.spd ? (T.spd >= tgt ? 'good' : 'bad') : ''],
