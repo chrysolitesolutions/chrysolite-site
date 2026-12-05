@@ -4959,6 +4959,11 @@ function stat(m){ const plan = planFor(m), today = todayStr(), mStart = m + '-01
     const win = workdaysBetween(start, dl), used = start > until ? 0 : workdaysBetween(start, until < dl ? until : dl), expPct = win ? Math.min(1, used / win) : (until >= dl ? 1 : 0);
     const late = remaining > 0 && dl < today, finishLate = remaining > 0 && own && own > dl;
     return {...c, base, total, done, doneToday, remaining, spd, need, own, behind, start, dl, daysLeftC, tpf, actTpf, actTpfToday, ppl, notStarted, expPct, late, finishLate, win, hasTask: !!(tk.start || tk.deadline || tk.tpf)}; });
+  // counts start from the current data lot: its files are the total; with nothing waiting and no lot open, every check starts again from zero
+  if (cur) { const oL = lotsAll().find(L => L.status !== 'done'), zero = last && CHECKS.filter(c => c.pend).every(c => !(+last[1][c.k]));
+    per.forEach(x => { if (!x.pend || !x.base) return;
+      if (oL && oL.start <= today) { const f = +(oL.files || {})[x.k] || 0; x.total = Math.max(f, x.remaining || 0); x.lotFiles = f; if (!f && !x.remaining) x.idle = true; }
+      else if (!oL && zero) { x.total = 0; x.remaining = 0; x.idle = true; } }); }
   const P = per.filter(x => x.pend && x.base), tot = k => P.reduce((a, x) => a + (x[k] || 0), 0), hasBase = !!last;
   // needed per day = the tasks running now (a task that starts later is not counted yet)
   const run = P.filter(x => !x.notStarted);
@@ -5021,8 +5026,8 @@ function lotStat(L, S){ const today = todayStr(), closed = L.status === 'done', 
 const fmtN = n => n == null ? '—' : Math.round(n).toLocaleString();
 const fdS = d => new Date(d + 'T00:00').toLocaleDateString(undefined, {day: 'numeric', month: 'short'});
 const fdW = d => new Date(d + 'T00:00').toLocaleDateString(undefined, {weekday: 'short', day: 'numeric', month: 'short'});
-const psState = x => !x.pend ? 'rev' : x.remaining === 0 ? 'done' : x.remaining == null ? 'none' : x.late ? 'late' : x.notStarted ? 'planned' : x.finishLate ? 'risk' : x.behind > 0 ? 'behind' : 'ok';
-const psPill = x => ({rev: ['info', 'Review work'], done: ['ok', '✓ Done'], none: ['', 'No plan'], late: ['off', 'Past deadline'], planned: ['', 'Starts ' + fdS(x.start)], risk: ['off', 'Behind deadline'], behind: ['off', 'Behind ' + fmtN(x.behind)], ok: ['ok', 'On track']})[psState(x)];
+const psState = x => !x.pend ? 'rev' : x.idle ? 'idle' : x.remaining === 0 ? 'done' : x.remaining == null ? 'none' : x.late ? 'late' : x.notStarted ? 'planned' : x.finishLate ? 'risk' : x.behind > 0 ? 'behind' : 'ok';
+const psPill = x => ({rev: ['info', 'Review work'], idle: ['', 'No files yet'], done: ['ok', '✓ Done'], none: ['', 'No plan'], late: ['off', 'Past deadline'], planned: ['', 'Starts ' + fdS(x.start)], risk: ['off', 'Behind deadline'], behind: ['off', 'Behind ' + fmtN(x.behind)], ok: ['ok', 'On track']})[psState(x)];
 const tmF = v => v == null ? '—' : (v < 10 ? v.toFixed(1) : Math.round(v)) + ' min';
 let psSel = null, psAttnAll = false, psDay = null, fxMode = null;
 // admin corrections: one person's numbers for a day, or the files waiting for each task (to match the system)
@@ -5058,7 +5063,9 @@ async function lotSave(){ const err = $('fxErr'), get = k => { const i = $('fxRo
     const m = start.slice(0, 7), cur = projPlans[m] || {month: m, deadline: Object.values(dls).sort().pop() || ymd(new Date(+m.slice(0, 4), +m.slice(5, 7), 0))}, tasks = {...(cur.tasks || {})};
     Object.entries(dls).forEach(([k, d]) => tasks[k] = {...(tasks[k] || {}), start, deadline: d});
     const snap = {}; PEND().forEach(c => snap[c.k] = files[c.k] + (offset[c.k] || 0));
-    await db.doc('projPlan/' + m).set({...cur, tasks, snaps: {...(cur.snaps || {}), [start]: snap}, by: me ? me.name : 'Admin', updatedAt: new Date().toISOString()}); toast('Data Lot ' + n + ' added'); return true; }
+    // waiting numbers dated after the lot's start (e.g. an earlier reset dated tomorrow) are replaced by the lot
+    const keep = Object.fromEntries(Object.entries(cur.snaps || {}).filter(([d]) => d < start));
+    await db.doc('projPlan/' + m).set({...cur, tasks, snaps: {...keep, [start]: snap}, by: me ? me.name : 'Admin', updatedAt: new Date().toISOString()}); toast('Data Lot ' + n + ' added'); return true; }
   if (fxMode.kind === 'lotClose') { const L = window.__ltClose; if (!L) return true;
     await db.doc('projPlan/lots').set({list: list.map(x => x.n === L.n ? {...x, status: 'done', closedOn: today, closedAt: new Date().toISOString(), closedBy: me ? me.name : 'Admin', doneAtClose: L.done, leftAtClose: L.left} : x), updatedAt: new Date().toISOString()}); toast('Data Lot ' + L.n + ' marked complete'); return true; } }
 $('fxX').onclick = () => $('fxDlg').close();
@@ -5115,13 +5122,14 @@ function renderPstat(){ const v = document.querySelector('.view[data-view="pstat
     if ($('ltAdd')) $('ltAdd').onclick = () => lotAddOpen(next); if ($('ltClose')) $('ltClose').onclick = () => lotCloseOpen(lotStat(openLot, S)); }
   const HT = curLot ? {total: curLot.total, remaining: curLot.leftT} : T;
   const pc = HT.total ? Math.round((HT.total - HT.remaining) / HT.total * 100) : 0, tp = curLot ? Math.round(Math.min(1, workdaysBetween(curLot.start, addDays(S.today, -1)) / Math.max(1, workdaysBetween(curLot.start, S.deadline))) * 100) : Math.round(T.expPct || 0);
-  const ovStatus = T.remaining === 0 ? ['ok', '✓ All done'] : !T.spd ? ['warn', 'No speed yet'] : T.lateTasks.length ? ['off', T.lateTasks.length + ' task' + (T.lateTasks.length === 1 ? '' : 's') + ' late'] : T.behind > 0 ? ['warn', 'Behind'] : ['ok', 'On track'];
+  const idleAll = S.per.filter(x => x.pend && x.base).every(x => x.idle);
+  const ovStatus = idleAll ? ['', 'No files yet'] : T.remaining === 0 ? ['ok', '✓ All done'] : !T.spd ? ['warn', 'No speed yet'] : T.lateTasks.length ? ['off', T.lateTasks.length + ' task' + (T.lateTasks.length === 1 ? '' : 's') + ' late'] : T.behind > 0 ? ['warn', 'Behind'] : ['ok', 'On track'];
   $('psHero').innerHTML = S.plan ? `<div class="ov-ring" style="--p:${pc}"><b>${pc}%</b><span>done</span></div>
     <div class="ov-m">${curLot ? `<div class="ov-lot">Data Lot ${curLot.n} · received ${fdW(curLot.start)}</div>` : ''}<div class="ov-h"><b>${fmtN(HT.total - HT.remaining)} <span>of ${fmtN(HT.total)} files done${curLot ? ' in this lot' : ''}</span></b><span class="pill ${ovStatus[0]}">${ovStatus[1]}</span></div>
       <div class="ov-bar" title="Done ${pc}% · plan for today ${tp}%"><i style="width:${pc}%"></i>${tp > 0 ? `<em style="left:${Math.min(100, tp)}%"></em>` : ''}</div>
       <div class="ov-leg"><span><i class="d"></i>Done ${pc}%</span>${tp > 0 ? `<span><i class="p"></i>Plan for today ${tp}%</span>` : '<span class="hint">Tasks start today: the plan line appears from tomorrow</span>'}<span><b>${fmtN(HT.remaining)}</b> still waiting${curLot ? ' in Lot ' + curLot.n : ''}</span></div>
       ${tp > 0 ? `<small class="${pc >= tp ? 'ov-ok' : 'ov-bad'}">${pc >= tp ? '✓ Ahead of the task plan' : '⚠ Behind the task plan by ' + (tp - pc) + '%'}</small>` : ''}</div>
-    <div class="ov-r"><span>Deadlines</span>${S.per.filter(x => x.pend && x.base).map(x => `<div class="ov-dl${x.late || x.finishLate ? ' bad' : x.remaining === 0 ? ' good' : ''}"><i style="background:${x.c}"></i><em>${x.n}</em><b>${x.remaining === 0 ? '✓ Done' : fdW(x.dl)}</b></div>`).join('') || '<small>Set them in Month plan</small>'}</div>` : '';
+    <div class="ov-r"><span>Deadlines</span>${S.per.filter(x => x.pend && x.base).map(x => `<div class="ov-dl${x.late || x.finishLate ? ' bad' : x.remaining === 0 ? ' good' : ''}"><i style="background:${x.c}"></i><em>${x.n}</em><b>${x.idle ? '—' : x.remaining === 0 ? '✓ Done' : fdW(x.dl)}</b></div>`).join('') || '<small>Set them in Month plan</small>'}</div>` : '';
   $('psDl').textContent = 'Each task has its own start and deadline · last task due ' + fdS(S.deadline) + (S.baseD ? ' · waiting numbers from ' + fdS(S.baseD) : '');
   const status = T.remaining === 0 ? ['ok', '✓ All done'] : T.remaining == null ? ['', 'Add the month plan'] : !T.spd ? ['warn', 'No speed yet'] : T.lateTasks.length ? ['off', T.lateTasks.length + ' task' + (T.lateTasks.length === 1 ? '' : 's') + ' late'] : T.behind > 0 ? ['warn', 'Behind by ' + fmtN(T.behind)] : ['ok', 'On track'];
   const tpf = T.minPerFile, tpn = T.minNeeded, tgt = S.target;
@@ -5143,7 +5151,7 @@ function renderPstat(){ const v = document.querySelector('.view[data-view="pstat
       ${x.pend ? `<div class="ps-bar" title="${fmtN(tot - x.remaining)} of ${fmtN(tot)} done"><i style="width:${pcd - pct}%;background:${x.c}"></i><i class="td" style="width:${pct}%;background:${x.c}"></i></div><div class="ps-barl"><span><b>${fmtN(tot - (x.remaining || 0))}</b> of ${fmtN(tot)} done</span><span>${Math.round(pcd)}%</span></div>` : `<div class="ps-barl"><span><b>${fmtN(x.done)}</b> reviews this month · ${fmtN(x.doneToday)} today</span></div>`}
       ${x.pend ? `<div class="ps-ckdt">📅 ${fdS(x.start)} → <b>${fdW(x.dl)}</b> · ${x.daysLeftC} working day${x.daysLeftC === 1 ? '' : 's'} left</div>` : ''}
       <div class="ps-ckg"><div><span>Waiting</span><b>${x.pend ? fmtN(x.remaining) : '—'}</b></div><div><span>Speed / day</span><b>${x.spd ? fmtN(x.spd) : '0'}</b></div><div><span>Needed / day</span><b class="${x.pend && !x.notStarted && x.need > x.spd ? 'neg' : ''}">${x.pend ? fmtN(x.need) : '—'}</b></div>
-        <div><span>Done today</span><b class="${x.pend && !x.notStarted && x.need && x.doneToday < x.need ? 'neg' : ''}">${fmtN(x.doneToday)}</b></div><div class="w2 tk-t"><span>Time / file</span><b class="${x.tpf && x.actTpf && x.actTpf > x.tpf * 1.05 ? 'neg' : ''}">${tmF(x.actTpf)} ${tpfMood(x.actTpf, x.tpf)}</b><small>from daily reports</small></div><div class="w2 tk-t"><span>Required / file</span><b>${tmF(x.tpf)}</b><small>${x.tpf ? '≈ ' + fmtN(480 / x.tpf) + ' files a day each' : 'not set'}</small></div><div class="w2"><span>Deadline</span><b class="${x.finishLate || x.late ? 'neg' : ''}">${x.remaining === 0 && x.pend ? '✓ Done' : x.pend ? fdW(x.dl) : 'Ongoing'}</b></div></div></button>`; }).join('');
+        <div><span>Done today</span><b class="${x.pend && !x.notStarted && x.need && x.doneToday < x.need ? 'neg' : ''}">${fmtN(x.doneToday)}</b></div><div class="w2 tk-t"><span>Time / file</span><b class="${x.tpf && x.actTpf && x.actTpf > x.tpf * 1.05 ? 'neg' : ''}">${tmF(x.actTpf)} ${tpfMood(x.actTpf, x.tpf)}</b><small>from daily reports</small></div><div class="w2 tk-t"><span>Required / file</span><b>${tmF(x.tpf)}</b><small>${x.tpf ? '≈ ' + fmtN(480 / x.tpf) + ' files a day each' : 'not set'}</small></div><div class="w2"><span>Deadline</span><b class="${x.finishLate || x.late ? 'neg' : ''}">${x.idle ? '—' : x.remaining === 0 && x.pend ? '✓ Done' : x.pend ? fdW(x.dl) : 'Ongoing'}</b></div></div></button>`; }).join('');
   $('psCkNote').hidden = !S.per.some(x => x.pooled);
   // tasks table: start, deadline, target vs actual time per file, needed vs done today
   const tm = v => v == null ? '—' : (v < 10 ? v.toFixed(1) : Math.round(v)) + ' min';
