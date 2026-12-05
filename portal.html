@@ -1474,7 +1474,7 @@ td .neg,.td-neg{color:#b23a26;font-weight:700}.ps-spd{display:flex;align-items:c
         <div class="panel"><h3>Daily stats <span class="hint" style="font-weight:400">· click a day</span></h3><div id="psToday"></div></div>
       </div>
       <div class="panel admin-only" hidden style="padding:0"><div class="vhead" style="padding:16px 16px 0;margin:0"><h3 style="margin:0">Speed of each person</h3><span class="hint">Files per working day they logged · this month</span></div><div class="tbl"><table class="att"><thead id="psPeopleH"></thead><tbody id="psPeople"></tbody></table></div></div>
-      <div class="panel admin-only" hidden id="psAdmin"><h3>Month plan <span class="hint" style="font-weight:400">· admins</span></h3>
+      <div class="panel" hidden style="display:none" id="psAdmin"><h3>Month plan <span class="hint" style="font-weight:400">· admins</span></h3>
         <p class="hint" style="margin:-4px 0 12px">For each task, set its start, its deadline and the required time per file (minutes), and enter how many files are waiting (from the "Checks you can do" screen). Leave a start or deadline empty to use the month start and the project deadline. Update the waiting numbers whenever you like: the dashboard always counts from the latest numbers.</p>
         <form id="psPlanForm" class="adm-form" novalidate><div class="g2"><div class="f"><label for="psDeadline">Project deadline <span class="hint" style="font-weight:400">(used by tasks without their own)</span></label><input type="date" id="psDeadline"></div><div class="f"><label for="psSnapDate">Waiting numbers at the start of</label><input type="date" id="psSnapDate"></div><div class="f"><label for="psTarget">Team target per day <span class="hint" style="font-weight:400">(files)</span></label><input type="number" id="psTarget" min="1" max="20000" placeholder="600"></div></div>
           <table class="tk-plan"><thead><tr><th>Task</th><th>Start</th><th>Deadline</th><th>Required min / file</th><th>Waiting</th></tr></thead><tbody id="psPlanInputs"></tbody></table><div class="msg err" id="psPlanErr" hidden></div>
@@ -5043,16 +5043,18 @@ $('psFixW').onclick = () => { if (!isAdmin) return; const m = $('psMonth').value
     S.per.filter(x => x.pend).map(x => fxRow(x.n, x.k, x.remaining, x.remaining != null ? 'the portal shows ' + fmtN(x.remaining) : 'not tracked yet', x.c)).join('')); };
 function lotAddOpen(n){ if (!isAdmin) return; const S = stat(monthKey(new Date())), TK = (S.plan && S.plan.tasks) || {};
   fxMode = {kind: 'lotAdd', n};
-  fxOpen('Add Data Lot ' + n, 'Enter how many files the client sent in this lot for each review. The dashboard counts down from these numbers as the team logs its daily work. Deadlines are optional: they update the task deadlines in Month plan.',
+  fxOpen('Add Data Lot ' + n, 'Enter how many files the client sent in this lot for each review. The dashboard counts down from these numbers as the team logs its daily work. Deadlines and minutes per file set the targets for each review; the team target is the files a day for the whole team.',
     `<label class="wl-row"><span></span><span>Lot number</span><input type="number" min="1" data-lt="n" value="${n}"></label><label class="wl-row" style="grid-template-columns:auto 1fr 160px"><span></span><span>Received / start counting on</span><input type="date" data-lt="start" value="${todayStr()}"></label>
-    <div class="wl-row" style="grid-template-columns:auto 1fr 110px 160px;border:0;padding-top:0;padding-bottom:0"><span></span><span class="hint">Review</span><span class="hint">Files</span><span class="hint">Deadline (optional)</span></div>`
-    + PEND().map(c => `<div class="wl-row" style="grid-template-columns:auto 1fr 110px 160px"><span class="wl-dot" style="background:${c.c}"></span><span>${c.n}</span><input type="number" min="0" max="500000" inputmode="numeric" data-lt="f_${c.k}" placeholder="files"><input type="date" data-lt="d_${c.k}" value="${(TK[c.k] || {}).deadline || ''}" title="Deadline (optional)"></div>`).join('')); $('fxSave').textContent = 'Add Lot ' + n; }
+    <label class="wl-row" style="grid-template-columns:auto 1fr 160px"><span></span><span>Team target per day (files)</span><input type="number" min="1" data-lt="target" value="${+(S.plan && S.plan.teamTarget) || TEAM_TARGET}"></label>
+    <div class="wl-row" style="grid-template-columns:auto 1fr 100px 160px 90px;border:0;padding-top:0;padding-bottom:0"><span></span><span class="hint">Review</span><span class="hint">Files</span><span class="hint">Deadline (optional)</span><span class="hint">Min / file</span></div>`
+    + PEND().map(c => `<div class="wl-row" style="grid-template-columns:auto 1fr 100px 160px 90px"><span class="wl-dot" style="background:${c.c}"></span><span>${c.n}</span><input type="number" min="0" max="500000" inputmode="numeric" data-lt="f_${c.k}" placeholder="files"><input type="date" data-lt="d_${c.k}" value="" title="Deadline (optional)"><input type="number" min="0" step="0.1" data-lt="t_${c.k}" value="${+(TK[c.k] || {}).tpf || c.tpf || ''}" placeholder="min" title="Required minutes per file"></div>`).join('')); $('fxSave').textContent = 'Add Lot ' + n; }
 function lotCloseOpen(L){ if (!isAdmin) return; fxMode = {kind: 'lotClose', n: L.n};
   fxOpen('Mark Data Lot ' + L.n + ' complete', L.leftT ? `${fmtN(L.doneT)} of ${fmtN(L.total)} files are done; the dashboard still shows ${fmtN(L.leftT)} waiting. If the client's system shows the lot finished, mark it complete: the lot closes with the numbers below.` : `All ${fmtN(L.total)} files are done. Mark the lot complete, then add the next lot.`,
     PEND().filter(c => +(L.files || {})[c.k]).map(c => `<div class="wl-row" style="grid-template-columns:auto 1fr auto"><span class="wl-dot" style="background:${c.c}"></span><span>${c.n}</span><b>${fmtN(L.done[c.k])} / ${fmtN(+(L.files || {})[c.k] || 0)} done</b></div>`).join('')); window.__ltClose = L; $('fxSave').textContent = '✓ Mark Lot ' + L.n + ' complete'; }
 async function lotSave(){ const err = $('fxErr'), get = k => { const i = $('fxRows').querySelector(`[data-lt="${k}"]`); return i ? i.value.trim() : ''; }, list = lotsAll(), today = todayStr();
   if (fxMode.kind === 'lotAdd') { const n = +get('n'), start = get('start') || today, files = {}, dls = {};
     if (!(n > 0) || list.some(L => L.n === n)) { err.textContent = 'Use a new lot number.'; err.hidden = false; return false; }
+    const tgt = get('target'), tpfs = {}; PEND().forEach(c => { const t = get('t_' + c.k); if (t !== '' && +t > 0) tpfs[c.k] = +t; });
     for (const c of PEND()) { const v = get('f_' + c.k); if (v !== '' && !/^\d+$/.test(v)) { err.textContent = 'Use whole numbers only.'; err.hidden = false; return false; } files[c.k] = +v || 0; if (get('d_' + c.k)) dls[c.k] = get('d_' + c.k); }
     if (!lotTot(files)) { err.textContent = 'Enter the number of files for at least one review.'; err.hidden = false; return false; }
     // work already logged on the start day belongs to the previous lot
@@ -5061,11 +5063,13 @@ async function lotSave(){ const err = $('fxErr'), get = k => { const i = $('fxRo
     await db.doc('projPlan/lots').set({list: list.concat(L), updatedAt: L.at});
     // the dashboard's waiting numbers start again from this lot (same as "Correct waiting numbers"); deadlines go to the task plan
     const m = start.slice(0, 7), cur = projPlans[m] || {month: m, deadline: Object.values(dls).sort().pop() || ymd(new Date(+m.slice(0, 4), +m.slice(5, 7), 0))}, tasks = {...(cur.tasks || {})};
-    Object.entries(dls).forEach(([k, d]) => tasks[k] = {...(tasks[k] || {}), start, deadline: d});
+    // each review starts with the lot; a deadline left empty means the end of the month (old dates from earlier lots are dropped)
+    PEND().forEach(c => { const t = {...(tasks[c.k] || {}), start}; delete t.deadline; if (dls[c.k]) t.deadline = dls[c.k]; if (tpfs[c.k]) t.tpf = tpfs[c.k]; tasks[c.k] = t; });
+    const mEnd = ymd(new Date(+m.slice(0, 4), +m.slice(5, 7), 0)), dlMax = Object.values(dls).sort().pop();
     const snap = {}; PEND().forEach(c => snap[c.k] = files[c.k] + (offset[c.k] || 0));
     // waiting numbers dated after the lot's start (e.g. an earlier reset dated tomorrow) are replaced by the lot
     const keep = Object.fromEntries(Object.entries(cur.snaps || {}).filter(([d]) => d < start));
-    await db.doc('projPlan/' + m).set({...cur, tasks, snaps: {...keep, [start]: snap}, by: me ? me.name : 'Admin', updatedAt: new Date().toISOString()}); toast('Data Lot ' + n + ' added'); return true; }
+    await db.doc('projPlan/' + m).set({...cur, month: m, deadline: dlMax || mEnd, tasks, ...(+tgt > 0 ? {teamTarget: +tgt} : {}), snaps: {...keep, [start]: snap}, by: me ? me.name : 'Admin', updatedAt: new Date().toISOString()}); toast('Data Lot ' + n + ' added'); return true; }
   if (fxMode.kind === 'lotClose') { const L = window.__ltClose; if (!L) return true;
     await db.doc('projPlan/lots').set({list: list.map(x => x.n === L.n ? {...x, status: 'done', closedOn: today, closedAt: new Date().toISOString(), closedBy: me ? me.name : 'Admin', doneAtClose: L.done, leftAtClose: L.left} : x), updatedAt: new Date().toISOString()}); toast('Data Lot ' + L.n + ' marked complete'); return true; } }
 $('fxX').onclick = () => $('fxDlg').close();
@@ -5086,7 +5090,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-psda
 function renderPstat(){ const v = document.querySelector('.view[data-view="pstat"]'); try { renderTeamPerf(); } catch (e) {} if (!v || !$('psMonth')) return; if (!$('psMonth').value) $('psMonth').value = monthKey(new Date());
   const S = stat($('psMonth').value), T = S.team, late = T.finish && T.finish !== 'done' && T.finish > S.deadline, lateDays = late ? workdaysBetween(addDays(S.deadline, 1), T.finish) : 0;
   $('psFixW').hidden = !isAdmin || !S.plan;
-  $('psNoPlan').hidden = !!S.plan; $('psNoPlan').innerHTML = isAdmin ? '<b>No month plan yet.</b> Add the deadline and the waiting numbers in <b>Month plan</b> at the bottom of this page.' : 'Your Project Manager hasn\'t added this month\'s plan yet. Your numbers are still saved.';
+  $('psNoPlan').hidden = !!S.plan; $('psNoPlan').innerHTML = isAdmin ? '<b>No data lot yet.</b> Press <b>+ Add Lot</b> at the top of this page and enter the files the client sent.' : 'Your Project Manager hasn\'t added this month\'s plan yet. Your numbers are still saved.';
   // alerts: the most important things first
   const al = []; if (S.plan) { T.lateTasks.filter(x => !x.late && x.finish).forEach(x => al.push(['bad', `⚠ <b>${x.n}</b> will miss its deadline (<b>${fdW(x.dl)}</b>) at the team's current pace: it needs <b>${fmtN(x.need)}/day</b>.`]));
 
@@ -5129,7 +5133,7 @@ function renderPstat(){ const v = document.querySelector('.view[data-view="pstat
       <div class="ov-bar" title="Done ${pc}% · plan for today ${tp}%"><i style="width:${pc}%"></i>${tp > 0 ? `<em style="left:${Math.min(100, tp)}%"></em>` : ''}</div>
       <div class="ov-leg"><span><i class="d"></i>Done ${pc}%</span>${tp > 0 ? `<span><i class="p"></i>Plan for today ${tp}%</span>` : '<span class="hint">Tasks start today: the plan line appears from tomorrow</span>'}<span><b>${fmtN(HT.remaining)}</b> still waiting${curLot ? ' in Lot ' + curLot.n : ''}</span></div>
       ${tp > 0 ? `<small class="${pc >= tp ? 'ov-ok' : 'ov-bad'}">${pc >= tp ? '✓ Ahead of the task plan' : '⚠ Behind the task plan by ' + (tp - pc) + '%'}</small>` : ''}</div>
-    <div class="ov-r"><span>Deadlines</span>${S.per.filter(x => x.pend && x.base).map(x => `<div class="ov-dl${x.late || x.finishLate ? ' bad' : x.remaining === 0 ? ' good' : ''}"><i style="background:${x.c}"></i><em>${x.n}</em><b>${x.idle ? '—' : x.remaining === 0 ? '✓ Done' : fdW(x.dl)}</b></div>`).join('') || '<small>Set them in Month plan</small>'}</div>` : '';
+    <div class="ov-r"><span>Deadlines</span>${S.per.filter(x => x.pend && x.base).map(x => `<div class="ov-dl${x.late || x.finishLate ? ' bad' : x.remaining === 0 ? ' good' : ''}"><i style="background:${x.c}"></i><em>${x.n}</em><b>${x.idle ? '—' : x.remaining === 0 ? '✓ Done' : fdW(x.dl)}</b></div>`).join('') || '<small>Set them when adding a lot</small>'}</div>` : '';
   $('psDl').textContent = 'Each task has its own start and deadline · last task due ' + fdS(S.deadline) + (S.baseD ? ' · waiting numbers from ' + fdS(S.baseD) : '');
   const status = T.remaining === 0 ? ['ok', '✓ All done'] : T.remaining == null ? ['', 'Add the month plan'] : !T.spd ? ['warn', 'No speed yet'] : T.lateTasks.length ? ['off', T.lateTasks.length + ' task' + (T.lateTasks.length === 1 ? '' : 's') + ' late'] : T.behind > 0 ? ['warn', 'Behind by ' + fmtN(T.behind)] : ['ok', 'On track'];
   const tpf = T.minPerFile, tpn = T.minNeeded, tgt = S.target;
@@ -5138,7 +5142,7 @@ function renderPstat(){ const v = document.querySelector('.view[data-view="pstat
     ['Done today', fmtN(T.today), fmtN(T.done) + ' this month', ''],
     ['Team speed', T.spd ? fmtN(T.spd) + '<small>/day</small>' : '—', S.recent.length ? 'average of ' + S.recent.length + ' working day' + (S.recent.length === 1 ? '' : 's') : 'no numbers yet', T.spd ? (T.spd >= tgt ? 'good' : 'bad') : ''],
     ['Needed per day', fmtN(tgt) + '<small>/day</small>', 'team daily target' + (T.need ? ' · ' + fmtN(T.need) + '/day keeps every deadline' : ''), T.spd ? (T.spd >= tgt ? 'good' : 'bad') : ''],
-    ['Time per file', T.actTpfT ? tmF(T.actTpfT) + ' ' + tpfMood(T.actTpfT, T.tgtTpf) : tpf ? tmF(tpf) : '—', T.tgtTpf ? 'required ' + tmF(T.tgtTpf) + ' · from daily reports' : 'set required times in Month plan', T.tgtTpf && T.actTpfT ? (T.actTpfT <= T.tgtTpf * 1.05 ? 'good' : 'bad') : ''],
+    ['Time per file', T.actTpfT ? tmF(T.actTpfT) + ' ' + tpfMood(T.actTpfT, T.tgtTpf) : tpf ? tmF(tpf) : '—', T.tgtTpf ? 'required ' + tmF(T.tgtTpf) + ' · from daily reports' : 'set required times when adding a lot', T.tgtTpf && T.actTpfT ? (T.actTpfT <= T.tgtTpf * 1.05 ? 'good' : 'bad') : ''],
   ].map(([a, b, c, k]) => `<div class="ps-kpi ${k}"><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join('');
   // each check: coloured by status, click for details
   const L2 = T.l2, l2St = L2.waiting == null ? 'none' : L2.waiting === 0 ? 'done' : L2.net == null ? 'ok' : L2.net > 0 ? 'done' : L2.net < 0 ? 'behind' : 'ok';
