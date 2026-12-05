@@ -1006,7 +1006,7 @@ button.pf-it{cursor:pointer;text-align:left;font:inherit;color:var(--ink);width:
 .act-bar b{font-weight:700}.act-bar .hint{color:#F3DDEB;font-size:12.5px}
 .act-bar button{border:0;border-radius:999px;background:#fff;color:#7A3E6E;font-weight:700;padding:6px 16px;cursor:pointer}
 html.acting body{padding-top:44px}@media(max-width:700px){html.acting body{padding-top:76px}}
-.cf-dlg.lt-wide{width:min(760px,calc(100vw - 24px))}.cf-dlg.lt-wide .wl-row input{width:100%;min-width:0;box-sizing:border-box}.cf-dlg.lt-wide{overflow-x:hidden}
+.cf-dlg.lt-wide{width:min(760px,calc(100vw - 24px))}.cf-dlg.lt-wide .wl-row input{width:100%;min-width:0;box-sizing:border-box}.cf-dlg.lt-wide{overflow-x:hidden;padding:18px 22px;gap:8px}.cf-dlg.lt-wide .wl-row{padding:3px 10px;font-size:14px}.cf-dlg.lt-wide .wl-row input{padding-top:6px;padding-bottom:6px}.cf-dlg.lt-wide .wl-rows{gap:6px}
 .cf-dlg{width:min(460px,calc(100vw - 24px));border:0;border-radius:18px;padding:22px 24px}.cf-dlg[open]{display:grid;gap:12px}
 .cf-dlg h3{margin:0;font-size:19px}.cf-dlg p{margin:0;line-height:1.5;color:var(--ink-soft)}
 .cf-dlg .cf-acts{display:flex;justify-content:flex-end;gap:10px;margin-top:6px}
@@ -4807,7 +4807,9 @@ $('hmHoliday').addEventListener('click', e => { const b = e.target.closest('[dat
 /* ---------- daily work numbers and the Project Status dashboard ---------- */
 // pend: counts against the files waiting; L2 reviews are work done but do not reduce the queue
 // the project's tasks (tpf: required minutes per file, unless the month plan sets another)
-const CHECKS = [{k: 'prof', n: 'Profile review', pend: 1, c: '#2a78d6', tpf: 2, min: 200}, {k: 'email', n: 'Email review', pend: 1, c: '#eb6834', tpf: 3},
+// the same checks as the client's "Checks you can do" screen (li, ng and company keep the keys used by earlier daily numbers)
+const CHECKS = [{k: 'prof', n: 'Profile review', pend: 1, c: '#2a78d6', tpf: 2, min: 200}, {k: 'li', n: 'LinkedIn check', pend: 1, c: '#1baf7a'}, {k: 'ng', n: 'Name groups check', pend: 1, c: '#e87ba4'},
+  {k: 'email', n: 'Email review', pend: 1, c: '#eb6834', tpf: 3}, {k: 'company', n: 'Company list check', pend: 1, c: '#c98a00'},
   {k: 'phone', n: 'Phone number review', pend: 1, c: '#0f8fa8'}, {k: 'l2', n: 'Escalations', pend: 0, c: '#7b5bd6'}];
 const tpfMood = () => '';
 let workAll = {}, projPlans = {}, wlAfter = null, wlClockOut = false;
