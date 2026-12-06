@@ -1837,6 +1837,7 @@ td .neg,.td-neg{color:#b23a26;font-weight:700}.ps-spd{display:flex;align-items:c
             <div class="f"><label for="aAccess">Portal access</label><select id="aAccess"><option value="contributor">Contributor: clock in and out only, everything else view-only</option><option value="admin">Admin: can edit everything in the portal</option></select>
               <small class="hint" id="accessHint"></small></div>
             <div class="f"><label for="aWeekT">Weekly Profile review target <span class="hint" style="font-weight:400">(files · empty = 750 · 0 = no target)</span></label><input id="aWeekT" type="number" min="0" max="10000" placeholder="750"></div>
+            <div class="f"><label for="aSched">Team assignments</label><select id="aSched"><option value="1">Show on the Team assignments schedule</option><option value="0">Don't show on the Team assignments schedule</option></select></div>
             <div class="f"><label for="aClock">Time clock</label><select id="aClock"><option value="1">Uses the time clock: clocks in and out, hours tracked</option><option value="0">No time clock: hours not tracked</option></select></div>
             <div class="f"><label for="aProject">Project</label><select id="aProject"><option selected>Seekout</option></select></div>
             <div class="g2">
@@ -2218,6 +2219,8 @@ function startData() {
 const selfClock = () => !!me && me.clock !== false;
 const clockPeople = () => people().filter(p => p.clock !== false);
 const people = () => accounts.filter(a => a.active).sort((a, b) => String(a.name).localeCompare(String(b.name)));
+// Team assignments lists everyone except people an admin has taken off it (Admin → Edit employee)
+const schedPeople = () => people().filter(p => p.onSchedule !== false);
 const allowOf = a => ({...DEF_ALLOW, ...(a && a.allow || {})});
 const approved = () => decisions.filter(d => d.status === 'Approved');
 const onLeave = (email, date) => approved().some(d => d.email === email && d.from <= date && d.to >= date);
@@ -2849,7 +2852,7 @@ function renderSchedule(){
   const days = weekDays(), today = todayStr();
   $('weekLabel').textContent = 'Week of ' + days[0].toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'});
   $('schedHead').innerHTML = '<tr><th>Specialist</th>' + days.map(d=>`<th class="${ymd(d)===today?'today':''}">${d.toLocaleDateString(undefined,{weekday:'short',day:'numeric'})}</th>`).join('') + '</tr>';
-  const list = people();
+  const list = schedPeople();
   if (!isAdmin) { $('myWkT').textContent = me ? me.name + "'s assignments for the next two weeks" : 'Assignments for the next two weeks'; }
   if (!list.length) { $('schedBody').innerHTML = `<tr><td colspan="8" class="empty">No one to schedule yet. ${isAdmin ? 'Add employees in Admin first.' : ''}</td></tr>`; return; }
   $('schedBody').innerHTML = list.map(p => '<tr' + (me && p.email === me.email ? ' class="me-row"' : '') + '><td><div class="person">' + av(p.name) + '<div>' + esc(p.name) + '<div style="font-size:12px;color:var(--ink-soft)">' + esc(p.project||'') + '</div></div></div></td>' +
@@ -3672,7 +3675,7 @@ function renderAccounts(){
   if (!accounts.length) { $('accBody').innerHTML = '<tr><td colspan="4" class="empty">No employee logins yet. Add the first one with the form.</td></tr>'; return; }
   if (!rows.length) { $('accBody').innerHTML = '<tr><td colspan="4" class="empty">No accounts match that search.</td></tr>'; return; }
   $('accBody').innerHTML = rows.map(a => `<tr data-k="${esc(a.key)}"><td><div class="person">${av(a.name||a.email)}<div>${esc(a.name)}<div class="mono" style="color:var(--ink-soft)">${esc(a.email)}</div></div></div></td>
-    <td>${esc(a.role||'')}<div style="font-size:12.5px;color:var(--ink-soft)">${esc(a.project||'No project')}</div></td><td>${a.active ? statusPill(a.status) : '<span class="pill off">Login off</span>'} ${a.access === 'admin' ? '<span class="pill admin">Admin</span>' : '<span class="pill info">Contributor</span>'}${a.clock === false ? ' <span class="pill off">No time clock</span>' : ''}</td>
+    <td>${esc(a.role||'')}<div style="font-size:12.5px;color:var(--ink-soft)">${esc(a.project||'No project')}</div></td><td>${a.active ? statusPill(a.status) : '<span class="pill off">Login off</span>'} ${a.access === 'admin' ? '<span class="pill admin">Admin</span>' : '<span class="pill info">Contributor</span>'}${a.clock === false ? ' <span class="pill off">No time clock</span>' : ''}${a.onSchedule === false ? ' <span class="pill">Not on Team assignments</span>' : ''}</td>
     <td><div class="acts"><button class="mini" data-act="details">${a.profileLock ? '🔒 ' : ''}Details${profReqAll[a.key] && profReqAll[a.key].status === 'pending' ? ' <span class="pill warn" style="padding:1px 6px">Request</span>' : ''}</button><button class="mini" data-act="edit">Edit</button>${a.key !== (me && me.key) ? '<button class="mini" data-act="actas">Act as</button>' : ''}<button class="mini" data-act="reset">Reset password</button><button class="mini" data-act="toggle">${a.active ? 'Turn off' : 'Turn on'}</button><button class="mini danger" data-act="del">Delete</button></div></td></tr>`).join('');
 }
 $('accQ').addEventListener('input', renderAccounts);
@@ -3712,7 +3715,7 @@ function showCred(name, email, pw, verb){
 }
 $('genPw').onclick = () => { $('aPw').value = genPassword(); };
 function profileFromForm(){ return {name: $('aName').value.trim(), role: $('aRole').value, access: $('aAccess').value === 'admin' ? 'admin' : 'contributor', status: $('aStatus').value, project: 'Seekout', clock: $('aClock').value !== '0', skills: $('aSkills').value.trim(), location: $('aLoc').value.trim(), reportsTo: $('aBoss').value || null,
-  allow: {Annual: Math.max(0, +$('alA').value || 0), Sick: Math.max(0, +$('alS').value || 0), Personal: Math.max(0, +$('alP').value || 0)}, weekTarget: $('aWeekT').value.trim() === '' ? null : Math.max(0, Math.round(+$('aWeekT').value || 0))}; }
+  allow: {Annual: Math.max(0, +$('alA').value || 0), Sick: Math.max(0, +$('alS').value || 0), Personal: Math.max(0, +$('alP').value || 0)}, onSchedule: $('aSched').value !== '0', weekTarget: $('aWeekT').value.trim() === '' ? null : Math.max(0, Math.round(+$('aWeekT').value || 0))}; }
 function setEdit(a){
   editKey = a ? a.key : null;
   $('admFormTitle').textContent = a ? 'Edit ' + a.name : 'Add an employee';
@@ -3722,7 +3725,7 @@ function setEdit(a){
   const al = allowOf(a);
   $('aName').value = a.name || ''; $('aEmail').value = a.email; $('aRole').value = ROLES.includes(a.role) ? a.role : 'Data Executive'; $('aStatus').value = a.status || 'Active'; $('aAccess').value = a.access === 'admin' ? 'admin' : 'contributor'; accessHint();
   fillBoss(a); $('aBoss').value = a.reportsTo || '';
-  $('aProject').value = 'Seekout'; $('aWeekT').value = a.weekTarget == null ? '' : a.weekTarget; $('aClock').value = a.clock === false ? '0' : '1'; $('aSkills').value = a.skills || ''; $('aLoc').value = a.location || ''; $('aPw').value = '';
+  $('aProject').value = 'Seekout'; $('aWeekT').value = a.weekTarget == null ? '' : a.weekTarget; $('aSched').value = a.onSchedule === false ? '0' : '1'; $('aClock').value = a.clock === false ? '0' : '1'; $('aSkills').value = a.skills || ''; $('aLoc').value = a.location || ''; $('aPw').value = '';
   $('alA').value = al.Annual; $('alS').value = al.Sick; $('alP').value = al.Personal; $('alC').value = compGiven(a); $('alCHint').textContent = compUsed(a) + ' used so far';
   { const py = payAll[a.key] || {}; $('aPayType').value = py.type || ''; $('aPayCur').value = py.currency || 'INR'; $('aPayAmt').value = py.amount ?? ''; $('aPayOt').value = 100; payAmtLabel(); }
   $('accErr').hidden = true; $('aName').focus(); window.scrollTo({top: 0, behavior: 'smooth'});
@@ -6183,7 +6186,7 @@ function chartsRoster(){
 }
 function chartsSchedule(){
   if (!isAdmin) return myTasksStrip();
-  const days = weekDays(), list = people();
+  const days = weekDays(), list = schedPeople();
   stacked($('cDay'), days.map(d => ({label: d.toLocaleDateString(undefined, {weekday: 'short'}), hl: ymd(d) === todayStr()})), TASKS.map(([k, label, c]) => ({k, label, c})),
     (i, k) => list.filter(p => parseCell(cellOf(p.email, i)).includes(k)).length, {aria: 'People assigned to each task per day', empty: isAdmin ? 'Click cells in the grid below to assign tasks, and this chart fills in.' : 'Nothing is assigned this week yet.'});
 }
