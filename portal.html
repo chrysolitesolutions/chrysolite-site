@@ -603,6 +603,17 @@ button.pf-it{cursor:pointer;text-align:left;font:inherit;color:var(--ink);width:
 @media(max-width:760px){.tk-plan thead{display:none}.tk-plan tr{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}.tk-plan td:first-child{grid-column:1/-1}.tk-plan td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--ink-soft)}}
 .ps-ck.st-risk{background:color-mix(in srgb,var(--off) 7%,var(--surface));border-color:color-mix(in srgb,var(--off) 35%,var(--line))}.ps-ck.st-late{background:color-mix(in srgb,var(--off) 10%,var(--surface));border-color:color-mix(in srgb,var(--off) 45%,var(--line))}.ps-ck.st-planned{opacity:.85}
 .ps-ckg .tk-t{grid-column:span 2!important;border-top:0!important;padding-top:0!important;display:block!important}.ps-ckg .tk-t b{display:block}.tk-mood{font-size:1.25em;line-height:1;vertical-align:-1px;margin-left:2px}
+.wk-card{display:grid;gap:10px;margin-bottom:16px}.wk-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.wk-h b{font:800 17px var(--display)}
+.wk-main{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}.wk-ring{--p:0;--c:var(--gem);width:96px;height:96px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p) * 1%),var(--surface-2) 0);display:grid;place-items:center}.wk-ring div{width:74px;height:74px;border-radius:50%;background:var(--surface);display:grid;place-items:center;text-align:center;line-height:1.1}.wk-ring b{font:800 20px var(--display)}.wk-ring span{font-size:11px;color:var(--ink-soft)}
+.wk-big{font-size:15px}.wk-big b{font:800 26px var(--display)}.wk-bar{position:relative;height:10px;border-radius:999px;background:var(--surface-2);margin:8px 0 6px}.wk-bar i{position:absolute;inset:0 auto 0 0;border-radius:inherit;background:var(--c,var(--gem))}.wk-bar em{position:absolute;top:-4px;bottom:-4px;width:3px;border-radius:2px;background:var(--ink)}
+.wk-line{font-size:13.5px;color:var(--ink-soft)}.wk-line b{color:var(--ink)}.wk-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:4px}.wk-days div{display:grid;gap:2px;justify-items:center;font-size:11.5px;color:var(--ink-soft);padding:6px 2px;border-radius:10px;background:var(--surface-2)}.wk-days div b{font-size:14px;color:var(--ink)}.wk-days div.today{outline:2px solid var(--gem)}.wk-days div.off{opacity:.5}.wk-days div.we{background:transparent;border:1px dashed var(--line)}
+.wk-hist{display:flex;gap:5px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--ink-soft)}.wk-hist span.h{display:grid;place-items:center;min-width:26px;height:24px;border-radius:7px;font-weight:800;font-size:12px}.wk-hist .y{background:#dff3d6;color:#1f6a2a}.wk-hist .n{background:#fbe0dc;color:#a5281c}.wk-hist .x{background:var(--surface-2);color:var(--ink-soft)}
+.wk-card.st-met{--c:#3d9a2c}.wk-card.st-behind,.wk-card.st-missed{--c:#e2513b}.wk-card.st-warn{--c:#eda100}
+.rc-wk{display:grid;gap:3px;font-size:12px}.rc-wk span{display:flex;justify-content:space-between}.rc-wk i{display:block;height:5px;border-radius:999px;background:var(--surface-2);overflow:hidden}.rc-wk i b{display:block;height:100%;background:var(--gem)}
+.wk-team .tbl{overflow-x:auto}.wk-tab{width:100%;border-collapse:collapse;font-size:13px}.wk-tab th{text-align:left;font:600 11px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft);padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}.wk-tab td{padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}.wk-tab td.n,.wk-tab th.n{text-align:right;font-variant-numeric:tabular-nums}
+.wk-st{display:inline-block;padding:2px 9px;border-radius:999px;font-weight:700;font-size:12px}.wk-st.met{background:#dff3d6;color:#1f6a2a}.wk-st.ok{background:#e6f2fb;color:#0b4a80}.wk-st.warn{background:#fff1cc;color:#7a5200}.wk-st.behind,.wk-st.missed{background:#fbe0dc;color:#a5281c}.wk-st.none{background:var(--surface-2);color:var(--ink-soft)}
+.wk-nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.wk-nav label{white-space:nowrap}.wk-tab .wk-hist{flex-wrap:nowrap;gap:3px}.wk-tab .wk-hist span.h{min-width:20px;height:20px;font-size:11px;border-radius:5px}.wk-fast{color:#a5281c;font-weight:700}.wk-board ol{margin:6px 0 0;padding-left:22px;display:grid;gap:4px}.wk-rep{padding:10px 14px;border-radius:12px;background:var(--surface-2);font-size:13.5px}
+@media(max-width:640px){.wk-main{grid-template-columns:1fr}.wk-ring{margin:0 auto}}
 .ps-lots{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px 16px}.lt-sumbtn{flex:1 1 420px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:10px 14px;cursor:pointer;text-align:left;font:inherit;color:inherit}.lt-sumbtn:hover{border-color:var(--gem);box-shadow:0 6px 16px -12px rgba(0,0,0,.35)}.lt-t{font:800 16px var(--display)}.lt-now{color:var(--gem-ink);font-weight:700}.lt-sumbtn .lt-sum{flex:1}.lt-go{margin-left:auto;font-weight:700;color:var(--gem-ink);font-size:13.5px}
 #ltDlg{width:min(980px,calc(100vw - 32px))}#ltDlgBody{display:grid;gap:14px;max-height:65vh;overflow:auto}.lt-h{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}.lt-h h3{margin:0;font:800 18px var(--display)}.lt-h h3 span{font:500 13px var(--body);color:var(--ink-soft);margin-left:6px}
 .lt-sum{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;color:var(--ink-soft)}.lt-sum b{color:var(--ink);font-size:15px}.lt-btns{display:flex;gap:8px;flex-wrap:wrap}
@@ -1273,6 +1284,7 @@ td .neg,.td-neg{color:#b23a26;font-weight:700}.ps-spd{display:flex;align-items:c
     <div class="rc" id="railClock" hidden>
       <div class="rc-top"><b id="rcTime">--:--</b><span class="rc-st" id="rcSt">Not clocked in</span></div>
       <div class="rc-today"><span>Worked today</span><b id="rcToday">0h 00m</b></div>
+      <div class="rc-wk" id="rcWk" hidden></div>
       <div class="rc-btns"><button type="button" class="btn btn-gem" id="rcMain">Clock in</button><button type="button" class="btn btn-ghost" id="rcBrk">☕ Take a break</button></div>
       <button type="button" class="linkbtn rc-out" id="rcOut">Clock out on My Workday →</button>
     </div>
@@ -1321,6 +1333,7 @@ td .neg,.td-neg{color:#b23a26;font-weight:700}.ps-spd{display:flex;align-items:c
         </button>
       </div>
       <div id="hmHoliday"></div>
+      <div id="hmWeek"></div>
       <div class="panel hm-amend" id="hmAmend" hidden><div class="vhead" style="margin:0 0 10px;align-items:baseline"><h3 style="margin:0">📝 Procedure amendments</h3><span class="hint">A page you accepted has changed. Read and accept just that page again.</span></div><div class="am-list" id="hmAmendList"></div></div>
       <div class="msg warn wl-remind" id="wlRemind" hidden><span>📋 You haven't entered today's numbers yet.</span> <button class="mini" type="button" data-wlopen>Add them now</button></div>
       <div class="panel hm-leave" id="hmLeave" hidden><div class="vhead" style="margin:0 0 10px;align-items:baseline"><h3 style="margin:0">🌴 Leave updates</h3><span class="hint">Click “Got it” to file an update in Time Off Management.</span></div><div class="hl-list" id="hmLeaveList"></div></div>
@@ -1392,6 +1405,7 @@ td .neg,.td-neg{color:#b23a26;font-weight:700}.ps-spd{display:flex;align-items:c
       <div class="vhead"><div><h1>My Workday</h1><p>Accept today's assignment, then clock in. Clock in and out as many times as you need each day. Every login–logout pair is saved as a session, and the sessions add up to your daily, weekly and monthly hours.</p></div></div>
       <div class="panel my-assign self-only" id="myAssign"></div>
       <div class="panel team-perf" id="myTeamPerf" hidden></div>
+      <div id="wkMine"></div>
       <div class="tiles hours-tiles hm-hours">
         <div class="tile"><span id="hTodayL">My hours today</span><b id="hToday">0h 00m</b></div>
         <div class="tile"><span id="hWeekL">My hours this week</span><b id="hWeek">0h 00m</b></div>
@@ -1465,6 +1479,8 @@ td .neg,.td-neg{color:#b23a26;font-weight:700}.ps-spd{display:flex;align-items:c
       <div class="panel ps-ov" id="psHero"></div>
       <div class="ps-kpis" id="psKpis"></div>
       <div class="panel ps-attn" id="psAlerts" hidden></div>
+      <div class="panel wk-team" id="psWeekP" hidden></div>
+      <div class="panel wk-board" id="psBoard" hidden></div>
       <div class="panel ps-ckpanel"><div class="vhead" style="margin:0 0 8px"><h3 style="margin:0">Each check <span class="hint" style="font-weight:400">· click a check for details</span></h3><span class="hint" id="psDl"></span><button class="mini admin-only" type="button" id="psFixW" hidden>✎ Correct waiting numbers</button></div><div class="ps-checks" id="psChecks"></div>
         <p class="hint" id="psCkNote" hidden style="margin:8px 0 0"><sup>*</sup> At its own speed this check would finish much later; the date assumes the team moves to it as other checks finish.</p>
         <div class="ps-detail" id="psDetail" hidden></div></div>
@@ -1819,6 +1835,7 @@ td .neg,.td-neg{color:#b23a26;font-weight:700}.ps-spd{display:flex;align-items:c
             </div>
             <div class="f"><label for="aAccess">Portal access</label><select id="aAccess"><option value="contributor">Contributor: clock in and out only, everything else view-only</option><option value="admin">Admin: can edit everything in the portal</option></select>
               <small class="hint" id="accessHint"></small></div>
+            <div class="f"><label for="aWeekT">Weekly Profile review target <span class="hint" style="font-weight:400">(files · empty = 750 · 0 = no target)</span></label><input id="aWeekT" type="number" min="0" max="10000" placeholder="750"></div>
             <div class="f"><label for="aClock">Time clock</label><select id="aClock"><option value="1">Uses the time clock: clocks in and out, hours tracked</option><option value="0">No time clock: hours not tracked</option></select></div>
             <div class="f"><label for="aProject">Project</label><select id="aProject"><option selected>Seekout</option></select></div>
             <div class="g2">
@@ -3205,7 +3222,7 @@ function renderHours(){
     $('hStatusL').textContent = 'Working right now'; $('hStatus').textContent = working + (working === 1 ? ' person' : ' people');
   }
 }
-function renderHome(){ try { renderWlRemind(); } catch (e) {} try { renderHomeAmend(); } catch (e) { console.error(e); } setTimeout(() => { try { applyHomeMin(); } catch (e) {} }, 0); try { renderHomeLeave(); } catch (e) { console.error(e); } try { renderHolidayWish(); } catch (e) { console.error(e); }
+function renderHome(){ try { renderWeekMine(); } catch (e) {} try { renderWlRemind(); } catch (e) {} try { renderHomeAmend(); } catch (e) { console.error(e); } setTimeout(() => { try { applyHomeMin(); } catch (e) {} }, 0); try { renderHomeLeave(); } catch (e) { console.error(e); } try { renderHolidayWish(); } catch (e) { console.error(e); }
   try { renderPay(); } catch (e) { console.error(e); }
   queueCharts(); renderWa();
   renderHours();
@@ -3694,7 +3711,7 @@ function showCred(name, email, pw, verb){
 }
 $('genPw').onclick = () => { $('aPw').value = genPassword(); };
 function profileFromForm(){ return {name: $('aName').value.trim(), role: $('aRole').value, access: $('aAccess').value === 'admin' ? 'admin' : 'contributor', status: $('aStatus').value, project: 'Seekout', clock: $('aClock').value !== '0', skills: $('aSkills').value.trim(), location: $('aLoc').value.trim(), reportsTo: $('aBoss').value || null,
-  allow: {Annual: Math.max(0, +$('alA').value || 0), Sick: Math.max(0, +$('alS').value || 0), Personal: Math.max(0, +$('alP').value || 0)}}; }
+  allow: {Annual: Math.max(0, +$('alA').value || 0), Sick: Math.max(0, +$('alS').value || 0), Personal: Math.max(0, +$('alP').value || 0)}, weekTarget: $('aWeekT').value.trim() === '' ? null : Math.max(0, Math.round(+$('aWeekT').value || 0))}; }
 function setEdit(a){
   editKey = a ? a.key : null;
   $('admFormTitle').textContent = a ? 'Edit ' + a.name : 'Add an employee';
@@ -3704,7 +3721,7 @@ function setEdit(a){
   const al = allowOf(a);
   $('aName').value = a.name || ''; $('aEmail').value = a.email; $('aRole').value = ROLES.includes(a.role) ? a.role : 'Data Executive'; $('aStatus').value = a.status || 'Active'; $('aAccess').value = a.access === 'admin' ? 'admin' : 'contributor'; accessHint();
   fillBoss(a); $('aBoss').value = a.reportsTo || '';
-  $('aProject').value = 'Seekout'; $('aClock').value = a.clock === false ? '0' : '1'; $('aSkills').value = a.skills || ''; $('aLoc').value = a.location || ''; $('aPw').value = '';
+  $('aProject').value = 'Seekout'; $('aWeekT').value = a.weekTarget == null ? '' : a.weekTarget; $('aClock').value = a.clock === false ? '0' : '1'; $('aSkills').value = a.skills || ''; $('aLoc').value = a.location || ''; $('aPw').value = '';
   $('alA').value = al.Annual; $('alS').value = al.Sick; $('alP').value = al.Personal; $('alC').value = compGiven(a); $('alCHint').textContent = compUsed(a) + ' used so far';
   { const py = payAll[a.key] || {}; $('aPayType').value = py.type || ''; $('aPayCur').value = py.currency || 'INR'; $('aPayAmt').value = py.amount ?? ''; $('aPayOt').value = 100; payAmtLabel(); }
   $('accErr').hidden = true; $('aName').focus(); window.scrollTo({top: 0, behavior: 'smooth'});
@@ -4808,7 +4825,7 @@ $('hmHoliday').addEventListener('click', e => { const b = e.target.closest('[dat
 // pend: counts against the files waiting; L2 reviews are work done but do not reduce the queue
 // the project's tasks (tpf: required minutes per file, unless the month plan sets another)
 // the same checks as the client's "Checks you can do" screen (li, ng and company keep the keys used by earlier daily numbers)
-const CHECKS = [{k: 'prof', n: 'Profile review', pend: 1, c: '#2a78d6', tpf: 2, min: 200}, {k: 'li', n: 'LinkedIn check', pend: 1, c: '#1baf7a'}, {k: 'ng', n: 'Name groups check', pend: 1, c: '#e87ba4'},
+const CHECKS = [{k: 'prof', n: 'Profile review', pend: 1, c: '#2a78d6', tpf: 2, min: 150}, {k: 'li', n: 'LinkedIn check', pend: 1, c: '#1baf7a'}, {k: 'ng', n: 'Name groups check', pend: 1, c: '#e87ba4'},
   {k: 'email', n: 'Email review', pend: 1, c: '#eb6834', tpf: 3}, {k: 'company', n: 'Company list check', pend: 1, c: '#c98a00'},
   {k: 'l2', n: 'Escalations', pend: 0, c: '#7b5bd6'}];
 // Phone number review is switched off for now; to bring it back, add this line to CHECKS above the Escalations:
@@ -4843,6 +4860,7 @@ function wlProfFb(){ const box = $('wlProf'); if (!box || !me) return; const inp
     lines.push(`<div class="wlp-row ${slow ? 'bad' : 'ok'}"><span>Your time per file today</span><b>${per.toFixed(1)} min</b><small>${fmtH(profMin * 60000)} on ${n} file${n === 1 ? '' : 's'} · required ${req} min per file</small></div>`);
     lines.push(slow ? `<div class="wlp-row bad"><span>Slower than required</span><b>${diff.toFixed(1)} min per file</b><small>${Math.round(diff * n)} min more than ${n} files should take at ${req} min each</small></div>` : `<div class="wlp-row ok"><span>Speed</span><b>On target</b><small>${req ? (req - per).toFixed(1) + ' min per file faster than required' : ''}</small></div>`); }
   if (min) lines.push(n >= min ? `<div class="wlp-row ok"><span>Daily target</span><b>✓ Met: ${n} of ${min}</b></div>` : `<div class="wlp-row bad"><span>Daily target</span><b>⚠ Not met: ${n} of ${min}</b><small>${min - n} file${min - n === 1 ? '' : 's'} short of the daily minimum of ${min}</small></div>`);
+  { const w = wkStat(me, wkStart(d), n); if (w.target) { const pastAfter = w.expected; lines.push(w.done >= w.target ? `<div class="wlp-row ok"><span>This week</span><b>✓ ${fmtN(w.done)} of ${fmtN(w.target)}: weekly target met</b></div>` : w.done >= pastAfter ? `<div class="wlp-row ok"><span>This week</span><b>${fmtN(w.done)} of ${fmtN(w.target)} · on track ✓</b><small>${fmtN(w.left)} to go${w.daysLeft ? ' · ' + fmtN(w.perDay) + ' a day for the ' + w.daysLeft + ' day' + (w.daysLeft === 1 ? '' : 's') + ' left' : ''}</small></div>` : `<div class="wlp-row bad"><span>This week</span><b>${fmtN(w.done)} of ${fmtN(w.target)} · ${fmtN(pastAfter - w.done)} behind</b><small>${w.daysLeft ? fmtN(w.perDay) + ' a day needed for the ' + w.daysLeft + ' day' + (w.daysLeft === 1 ? '' : 's') + ' left' : 'no working days left this week'}</small></div>`); } }
   box.innerHTML = `<h4>Profile review today</h4>` + lines.join(''); }
 $('wlRows').addEventListener('input', wlSum); $('wlDate').addEventListener('change', drawWl);
 const wlClose = () => { $('wlDlg').close(); const f = wlAfter; wlAfter = null; f && f(); };
@@ -4866,7 +4884,7 @@ let wlLoaded = false;
 function profInfo(){ if (!me || !profMe() || acting()) return; if ($('escDlg').open) { $('escDlg').addEventListener('close', () => setTimeout(profInfo, 200), {once: true}); return; }
   const S = stat(monthKey(new Date())), x = S.per.find(q => q.k === 'prof') || {}, req = reqTpf('prof'), min = (CHECKS.find(c => c.k === 'prof') || {}).min || 0;
   const startDay = x.remaining == null ? null : x.remaining + (x.doneToday || 0);
-  $('prBody').innerHTML = `<div class="pr-k"><div><b>${startDay == null ? '—' : fmtN(startDay)}</b><span>files pending at the start of today</span></div><div><b>${req || '—'} min</b><span>per file, maximum</span></div><div><b>${min}</b><span>files minimum today</span></div></div>
+  $('prBody').innerHTML = `<div class="pr-k"><div><b>${startDay == null ? '—' : fmtN(startDay)}</b><span>files pending at the start of today</span></div><div><b>${req || '—'} min</b><span>per file, maximum</span></div><div><b>${min}</b><span>files minimum today</span></div></div>${(() => { const w = wkStat(me, wkStart(todayStr())); return w.target ? `<p style="margin:0" class="wk-line">🎯 This week so far: <b>${fmtN(w.done)} of ${fmtN(w.target)}</b>${w.status === 'met' ? ' · ✓ weekly target met' : ` · aim for <b>${fmtN(Math.max(min, w.perDay))} today</b> to stay on track`}.</p>` : ''; })()}
     <p class="hint" style="margin:0">${min && req ? `${min} files at ${req} min each is about ${fmtH(min * req * 60000)} of work. ` : ''}${x.dl ? 'Profile review deadline: ' + fdW(x.dl) + (x.need ? ' · the team needs ' + fmtN(x.need) + ' a day' : '') + '.' : ''} At clock-out you'll enter how many you completed and see your time per file.</p>`;
   const dl = $('prDlg'); if (dl.open) return; try { dl.showModal(); } catch (e) { dl.setAttribute('open', ''); } }
 $('prOk').onclick = () => $('prDlg').close();
@@ -5027,6 +5045,64 @@ function lotStat(L, S){ const today = todayStr(), closed = L.status === 'done', 
     d = Math.max(0, Math.min(f, d)); done[c.k] = d; left[c.k] = f - d; });
   const days = Math.max(1, workdaysBetween(L.start, end)), doneT = lotTot(done);
   return {...L, total: lotTot(L.files), done, left, doneT, leftT: lotTot(left), end, days, perDay: doneT / days}; }
+// ----- weekly Profile review target: 750 files a week per person (150 a day), fair for leave and holidays -----
+const WEEK_TARGET = 750, QUICK_MIN = 1;   // files a week · under 1 minute a file is flagged as too fast
+const wkStart = d => { const x = new Date(d + 'T00:00'); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return ymd(x); };
+const wkDays = ws => [...Array(7)].map((_, i) => addDays(ws, i));
+const wkLabel = ws => fdS(ws) + ' – ' + fdS(addDays(ws, 6));
+const wkWork = (p, d) => { const w = new Date(d + 'T00:00').getDay(); return w > 0 && w < 6 && !holOn(d) && !onLeave(p.email, d); };
+// a person's own target in Admin (empty = 750, 0 = none); escalation staff have none unless one is set; a fifth less for each weekday off (holiday or approved leave)
+// weeks before a person's first logged day have no target (they had not started yet)
+const wkFirst = p => Object.keys(((workAll[p.key] || {}).days) || {}).sort()[0] || null;
+function wkTarget(p, ws){ const f = wkFirst(p); if (!f || addDays(ws, 6) < f) return {base: 0, target: 0, days: 0}; const own = p && p.weekTarget, base = own != null && own !== '' ? +own : (isL2(p) ? 0 : WEEK_TARGET); if (!(base > 0)) return {base: 0, target: 0, days: 0};
+  const days = wkDays(ws).slice(0, 5).filter(d => wkWork(p, d)).length; return {base, target: Math.round(base * days / 5), days}; }
+function wkStat(p, ws, todayN){ const t = wkTarget(p, ws), today = todayStr(), wd = wkDays(ws), x = ((workAll[p.key] || {}).days) || {};
+  const per = wd.map(d => ({d, n: d === today && todayN != null ? todayN : +((x[d] || {}).prof) || 0, work: wkWork(p, d), we: [0, 6].includes(new Date(d + 'T00:00').getDay())}));
+  const done = per.reduce((a, q) => a + q.n, 0), work = wd.slice(0, 5).filter(d => wkWork(p, d)), entered = d => d < today || (d === today && ((x[today] && x[today].at) || todayN != null));
+  const past = work.filter(entered).length, expected = t.days ? Math.round(t.target * past / t.days) : 0, left = Math.max(0, t.target - done), daysLeft = work.filter(d => !entered(d)).length;
+  const perDay = daysLeft ? Math.ceil(left / daysLeft) : left;
+  // time per Profile file: each day's hours shared by the tasks done, weighted by their required times
+  let pm = 0, pf = 0; wd.forEach(d => { const y = x[d]; if (!y || !(+y.prof)) return; const h = msOfDay(p.key, d); if (!h) return; const wt = CHECKS.map(c => (+y[c.k] || 0) * (reqTpf(c.k) || 1)), sw = wt.reduce((a, v) => a + v, 0); if (!sw) return; pm += h * (+y.prof) * (reqTpf('prof') || 1) / sw; pf += +y.prof; });
+  const tpf = pf ? pm / 60000 / pf : null, over = ws < wkStart(today);
+  const status = !t.target ? 'none' : done >= t.target ? 'met' : over ? 'missed' : done >= expected ? 'ok' : done >= expected - 50 ? 'warn' : 'behind';
+  return {...t, ws, done, per, expected, left, daysLeft, perDay, tpf, fast: tpf != null && tpf < QUICK_MIN, status, over}; }
+const WK_ST = {met: '✓ Target met', ok: 'On pace', warn: 'Slightly behind', behind: 'Behind', missed: '✗ Missed', none: 'No target'};
+function wkHist(p, n){ const out = []; let ws = addDays(wkStart(todayStr()), -7); for (let i = 0; i < n; i++, ws = addDays(ws, -7)) { const s = wkStat(p, ws); out.unshift({ws, s}); } return out; }
+function wkStreak(p){ let n = 0; const cur = wkStat(p, wkStart(todayStr())); for (const {s} of wkHist(p, 26).reverse()) { if (!s.target) continue; if (s.done >= s.target) n++; else break; } return n + (cur.status === 'met' ? 1 : 0); }
+// the employee's own weekly card (My Workday and Home)
+function wkCardHtml(p, opts){ const ws = wkStart(todayStr()), S = wkStat(p, ws); if (!S.target) return ''; const pc = Math.min(100, Math.round(S.done / S.target * 100)), ex = Math.min(100, Math.round(S.expected / S.target * 100)), streak = wkStreak(p), today = todayStr();
+  const line = S.status === 'met' ? `<b>✓ Weekly target met</b>${S.done > S.target ? ' · ' + fmtN(S.done - S.target) + ' extra' : ''}` : `<b>${fmtN(S.left)}</b> to go · ${S.daysLeft ? `<b>${S.daysLeft}</b> working day${S.daysLeft === 1 ? '' : 's'} left · aim for <b>${fmtN(S.perDay)} a day</b>` : 'no working days left this week'}`;
+  const hist = wkHist(p, 8);
+  return `<div class="panel wk-card st-${S.status}"><div class="wk-h"><b>🎯 Profile review this week</b><span class="wk-st ${S.status}">${WK_ST[S.status]}</span></div>
+    <div class="wk-main"><div class="wk-ring" style="--p:${pc}"><div><b>${pc}%</b><span>of target</span></div></div><div style="min-width:0">
+      <div class="wk-big"><b>${fmtN(S.done)}</b> of ${fmtN(S.target)} files${S.target !== S.base ? ` <span class="hint">(${fmtN(S.base)} less ${5 - S.days} day${5 - S.days === 1 ? '' : 's'} off)</span>` : ''} · ${wkLabel(ws)}</div>
+      <div class="wk-bar" title="Done ${pc}% · should be at ${ex}% by now"><i style="width:${pc}%"></i>${ex > 0 && S.status !== 'met' ? `<em style="left:${ex}%"></em>` : ''}</div>
+      <div class="wk-line">${line}${S.expected && S.status !== 'met' ? ` · by now: ${fmtN(S.expected)}` : ''}</div></div></div>
+    ${opts && opts.compact ? '' : `<div class="wk-days">${S.per.map(q => `<div class="${q.d === today ? 'today' : ''}${q.we ? ' we' : ''}${!q.work && !q.we ? ' off' : ''}"><span>${new Date(q.d + 'T00:00').toLocaleDateString(undefined, {weekday: 'short'})}</span><b>${q.n || (q.d > today ? '' : '—')}</b>${!q.work && !q.we && q.d <= addDays(ws, 4) ? '<span>off</span>' : ''}</div>`).join('')}</div>
+    <div class="wk-hist"><span>Last 8 weeks:</span>${hist.map(h => `<span class="h ${!h.s.target ? 'x' : h.s.done >= h.s.target ? 'y' : 'n'}" title="${wkLabel(h.ws)}: ${fmtN(h.s.done)} of ${fmtN(h.s.target)}">${!h.s.target ? '–' : h.s.done >= h.s.target ? '✓' : '✗'}</span>`).join('')}${streak ? `<span style="margin-left:6px"><b>🔥 ${streak} week${streak === 1 ? '' : 's'} in a row</b></span>` : ''}</div>`}</div>`; }
+function renderWeekMine(){ const ok = !!me && !acting() && wlLoaded && wkTarget(me, wkStart(todayStr())).target > 0;
+  const html = ok ? wkCardHtml(me) : ''; if ($('wkMine')) $('wkMine').innerHTML = html; if ($('hmWeek')) $('hmWeek').innerHTML = ok ? wkCardHtml(me, {compact: true}) : '';
+  const rc = $('rcWk'); if (rc) { if (!ok) rc.hidden = true; else { const S = wkStat(me, wkStart(todayStr())); rc.hidden = false; rc.innerHTML = `<span><em style="font-style:normal">Profile this week</em><b>${fmtN(S.done)} / ${fmtN(S.target)}</b></span><i><b style="width:${Math.min(100, S.done / S.target * 100)}%"></b></i>`; } } }
+// Project Status: the team's week (admins), the weekly report and the optional leaderboard
+let wkSel = null;
+function renderWeekTeam(){ const box = $('psWeekP'), bd = $('psBoard'); if (!box) return; const cfg = projPlans.weekly || {}, wsNow = wkStart(todayStr());
+  const hasT = p => { const own = p.weekTarget; return own != null && own !== '' ? +own > 0 : !isL2(p); };
+  const ppl = people().filter(p => p.clock !== false && hasT(p));
+  if (cfg.board && ppl.length) { const top = ppl.map(p => ({p, s: wkStat(p, wsNow)})).filter(x => x.s.done > 0).sort((a, b) => b.s.done - a.s.done).slice(0, 5);
+    bd.hidden = !top.length; bd.innerHTML = `<h3 style="margin:0">🏆 This week's top Profile reviewers <span class="hint" style="font-weight:400">· ${wkLabel(wsNow)}</span></h3><ol>${top.map((x, i) => `<li>${['🥇', '🥈', '🥉'][i] || ''} <b>${esc(x.p.name)}</b> · ${fmtN(x.s.done)} files${x.s.status === 'met' ? ' ✓' : ''}</li>`).join('')}</ol>`; } else bd.hidden = true;
+  if (!isAdmin) { box.hidden = true; return; } box.hidden = false; const ws = wkSel || wsNow, isNow = ws === wsNow, rows = ppl.map(p => ({p, s: wkStat(p, ws)})), today = todayStr();
+  const met = rows.filter(r => r.s.target && r.s.done >= r.s.target), short = rows.filter(r => r.s.target && r.s.done < r.s.target);
+  const lastWs = addDays(wsNow, -7), lastRows = ppl.map(p => ({p, s: wkStat(p, lastWs)})).filter(r => r.s.target), lastMiss = lastRows.filter(r => r.s.done < r.s.target);
+  const hist = [...Array(8)].map((_, i) => addDays(wsNow, -7 * (8 - i)));
+  box.innerHTML = `<div class="vhead" style="margin:0 0 10px;align-items:center"><h3 style="margin:0">🎯 Weekly Profile review target <span class="hint" style="font-weight:400">· ${fmtN(WEEK_TARGET)} a week (150 a day) per person, less for leave and holidays</span></h3>
+      <div class="wk-nav"><button class="mini" type="button" data-wkn="-7">‹</button><b>${wkLabel(ws)}${isNow ? ' · this week' : ''}</b><button class="mini" type="button" data-wkn="7"${isNow ? ' disabled' : ''}>›</button><label class="hint" style="display:flex;gap:6px;align-items:center;margin-left:10px"><input type="checkbox" id="wkBoardT"${cfg.board ? ' checked' : ''}> Show leaderboard to the team</label></div></div>
+    ${lastRows.length ? `<div class="wk-rep"><b>Last week's report (${wkLabel(lastWs)}):</b> ${lastRows.length - lastMiss.length} of ${lastRows.length} met the target.${lastMiss.length ? ' Missed: ' + lastMiss.map(r => `<b>${esc(r.p.name)}</b> (${fmtN(r.s.done)} of ${fmtN(r.s.target)}, −${fmtN(r.s.target - r.s.done)})`).join(', ') + '.' : ' Everyone met it 🎉'}</div>` : ''}
+    <div class="tbl"><table class="wk-tab"><thead><tr><th>Person</th>${wkDays(ws).map(d => `<th class="n">${new Date(d + 'T00:00').toLocaleDateString(undefined, {weekday: 'short'})}</th>`).join('')}<th class="n">Done</th><th class="n">Target</th><th class="n">${isNow ? 'By now' : 'Short'}</th><th>Status</th><th class="n">Min / file</th><th>Last 8 weeks</th></tr></thead><tbody>
+      ${rows.map(({p, s}) => `<tr><td><b>${esc(p.name)}</b>${s.target !== s.base ? `<div class="hint" style="font-size:11.5px">${5 - s.days} day${5 - s.days === 1 ? '' : 's'} off</div>` : ''}</td>${s.per.map(q => `<td class="n" style="${!q.work && !q.we ? 'opacity:.45' : ''}">${q.n || (q.d > today ? '' : '—')}</td>`).join('')}<td class="n"><b>${fmtN(s.done)}</b></td><td class="n">${fmtN(s.target)}</td><td class="n">${isNow ? fmtN(s.expected) : s.done < s.target ? '−' + fmtN(s.target - s.done) : '—'}</td><td><span class="wk-st ${s.status}">${WK_ST[s.status]}</span></td><td class="n${s.fast ? ' wk-fast' : ''}" title="${s.fast ? 'Under 1 minute a file: check the quality' : ''}">${s.tpf == null ? '—' : s.tpf.toFixed(1) + (s.fast ? ' ⚠' : '')}</td>
+        <td><div class="wk-hist">${hist.map(h => { const x = wkStat(p, h); return `<span class="h ${!x.target ? 'x' : x.done >= x.target ? 'y' : 'n'}" title="${wkLabel(h)}: ${fmtN(x.done)} of ${fmtN(x.target)}">${!x.target ? '–' : x.done >= x.target ? '✓' : '✗'}</span>`; }).join('')}</div></td></tr>`).join('') || `<tr><td colspan="15" class="empty">No one has a weekly target.</td></tr>`}
+    </tbody></table></div><p class="hint" style="margin:8px 0 0">${met.length} of ${rows.filter(r => r.s.target).length} ${isNow ? 'have met the target so far' : 'met the target'}. Targets: set each person's own in Admin → Edit employee (empty = ${WEEK_TARGET}, 0 = none; escalation staff have none unless set). Approved weekend work counts towards the week. ⚠ in Min / file: under ${QUICK_MIN} minute a file, worth a quality check.</p>`;
+  box.querySelectorAll('[data-wkn]').forEach(b => b.onclick = () => { wkSel = addDays(ws, +b.dataset.wkn); if (wkSel > wsNow) wkSel = wsNow; renderWeekTeam(); });
+  $('wkBoardT').onchange = async e => { try { await db.doc('projPlan/weekly').set({...cfg, board: e.target.checked, updatedAt: new Date().toISOString()}); toast(e.target.checked ? 'Leaderboard shown to the team' : 'Leaderboard hidden'); } catch (x) { toast('That couldn\'t be saved.'); } }; }
 // ----- the page -----
 const fmtN = n => n == null ? '—' : Math.round(n).toLocaleString();
 const fdS = d => new Date(d + 'T00:00').toLocaleDateString(undefined, {day: 'numeric', month: 'short'});
@@ -5092,7 +5168,7 @@ $('fxForm').addEventListener('submit', async e => { e.preventDefault(); if (!isA
       const cur = projPlans[m] || {month: m, deadline: S.deadline}; await db.doc('projPlan/' + m).set({...cur, snaps: {...(cur.snaps || {}), [today]: snap}, by: me ? me.name : 'Admin', updatedAt: new Date().toISOString()}); toast('Waiting numbers corrected'); }
     $('fxDlg').close(); renderPstat(); } catch (x) { err.textContent = 'It couldn\'t be saved (' + ((x && x.code) || 'error') + ').'; err.hidden = false; } finally { $('fxSave').disabled = false; } });
 document.addEventListener('click', e => { const b = e.target.closest('[data-psday]'); if (!b) return; psDay = b.dataset.psday; renderPstat(); });
-function renderPstat(){ const v = document.querySelector('.view[data-view="pstat"]'); try { renderTeamPerf(); } catch (e) {} if (!v || !$('psMonth')) return; if (!$('psMonth').value) $('psMonth').value = monthKey(new Date());
+function renderPstat(){ const v = document.querySelector('.view[data-view="pstat"]'); try { renderTeamPerf(); } catch (e) {} try { renderWeekMine(); renderWeekTeam(); } catch (e) { console.error(e); } if (!v || !$('psMonth')) return; if (!$('psMonth').value) $('psMonth').value = monthKey(new Date());
   const S = stat($('psMonth').value), T = S.team, late = T.finish && T.finish !== 'done' && T.finish > S.deadline, lateDays = late ? workdaysBetween(addDays(S.deadline, 1), T.finish) : 0;
   $('psFixW').hidden = !isAdmin || !S.plan;
   $('psNoPlan').hidden = !!S.plan; $('psNoPlan').innerHTML = isAdmin ? '<b>No data lot yet.</b> Press <b>+ Add Lot</b> at the top of this page and enter the files the client sent.' : 'Your Project Manager hasn\'t added this month\'s plan yet. Your numbers are still saved.';
@@ -5108,6 +5184,9 @@ function renderPstat(){ const v = document.querySelector('.view[data-view="pstat
     if (T.l2.net < 0) al.push(['warn', `📈 <b>Escalations are piling up</b>: about ${fmtN(T.l2.avgAdded)} files added and ${fmtN(T.l2.avgDone)} done per day · ${fmtN(T.l2.waiting)} waiting.`]); }
   // the project-level line repeats a task line when the last task decides the finish: keep only the task line then
   if (late && T.lateTasks.some(x => x.finish === T.finish)) { const ix = al.findIndex(a => a[1].startsWith('⚠ At today')); if (ix >= 0) al.splice(ix, 1); }
+  { const wsN = wkStart(S.today), dow = (new Date(S.today + 'T00:00').getDay() + 6) % 7; if (dow >= 2 && dow <= 4 && S.m === monthKey(new Date())) {
+      const list = isAdmin ? people().filter(p => p.clock !== false) : (me ? [me] : []);
+      list.forEach(p => { const w = wkStat(p, wsN); if (w.target && w.status !== 'met' && w.expected - w.done >= 50) al.push([w.expected - w.done >= 150 ? 'bad' : 'warn', `🎯 <b>${isAdmin && (!me || p.key !== me.key) ? esc(p.name) + ' is' : 'You are'}</b> ${fmtN(w.expected - w.done)} behind the weekly Profile pace: ${fmtN(w.done)} of ${fmtN(w.expected)} expected by now (target ${fmtN(w.target)}).`]); }); } }
   if (T.spd && T.spd < S.target) al.push(['warn', `🎯 The team does <b>${fmtN(T.spd)}</b> files a day; the daily target is <b>${fmtN(S.target)}</b>.`]);
   const rank = {bad: 0, warn: 1, info: 2, good: 3}; al.sort((a, b) => rank[a[0]] - rank[b[0]]);
   const nb = al.filter(a => a[0] === 'bad').length, more = al.length > 4;
