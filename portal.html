@@ -209,6 +209,11 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gem);box
 .rc + .who{margin-top:0}.rail{overflow-y:auto}
 @media(max-width:860px){.rc{display:none!important}}
 @media(max-width:860px){.rail nav{display:flex;overflow-x:auto;flex:1;min-width:0;gap:4px}}
+.nav-h{font:700 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);opacity:.75;padding:12px 12px 2px}
+.hub-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}@media(max-width:1000px){.hub-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.hub-grid{grid-template-columns:1fr}}
+.hub-d{display:grid;gap:10px;align-content:start;border-top:4px solid var(--dc)}.hub-d h3{margin:0;display:flex;gap:8px;align-items:center;font:800 17px var(--display)}.hub-d h3 i{font-style:normal;font-size:20px}.hub-k{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.hub-k div{background:var(--surface-2);border-radius:10px;padding:8px 10px;display:grid;gap:2px}.hub-k b{font:800 20px var(--display)}.hub-k b.bad{color:#b4513a}.hub-k span{font-size:12px;color:var(--ink-soft)}
+.hub-links{display:flex;flex-wrap:wrap;gap:6px}.hub-links button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 11px;font:600 12.5px var(--body);cursor:pointer;color:var(--ink)}.hub-links button:hover{border-color:var(--dc)}.hub-soon{font-size:12.5px;color:var(--ink-soft)}
+.hub-att{display:grid;gap:8px}.hub-a{display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}.hub-a:hover{border-color:var(--gem)}.hub-a b{font:800 18px var(--display);min-width:38px;text-align:center}.hub-a .dep{margin-left:auto;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}.hub-a.bad{border-left:4px solid #e2513b}.hub-a.warn{border-left:4px solid #eda100}
 .tab{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;border:0;background:none;color:var(--ink-soft);font:500 14.5px var(--body);cursor:pointer;text-align:left;white-space:nowrap;position:relative;transition:background .2s,color .2s}
 .tab:hover{background:var(--surface-2);color:var(--ink)}
 .tab[aria-selected="true"]{background:color-mix(in srgb,var(--gem) 18%,transparent);color:var(--ink);font-weight:600}
@@ -1268,19 +1273,25 @@ td .neg,.td-neg{color:#b23a26;font-weight:700}.ps-spd{display:flex;align-items:c
     <div class="brand"><img src="logo.png" alt="Chrysolite Solutions" class="logo-img" style="width:34px"><span>Chrysolite<small>Employee portal</small></span></div>
     <nav role="tablist" aria-label="Portal sections">
       <button class="tab" role="tab" data-v="home"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l7-6 7 6v8H3z"/></svg>Home</button>
+      <button class="tab admin-only" role="tab" data-v="hub" id="hubTab" hidden><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/></svg>Admin hub<span class="badge" id="hubBadge" hidden>0</span></button>
       <button class="tab" role="tab" data-v="profile"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="7" r="3.5"/><path d="M3.5 17c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/></svg>Profile</button>
       <button class="tab" role="tab" data-v="schedule"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="14" height="13" rx="2"/><path d="M3 8h14M7 2v4M13 2v4"/></svg>Schedule</button>
       <button class="tab" role="tab" data-v="clock"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="7.5"/><path d="M10 5.5V10l3 2"/></svg>My Workday<span class="dot-live" id="clockDot" hidden></span></button>
       <button class="tab" role="tab" data-v="guides"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 3.5h8.5L16 7v9.5H4z"/><path d="M12 3.5V7h4M7 10.5h6M7 13.5h4"/></svg>Projects</button>
+      <div class="nav-h admin-only" hidden>Operations</div>
       <button class="tab" role="tab" data-v="pstat"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 16.5h14"/><rect x="4" y="9" width="3" height="5.5" rx="1"/><rect x="8.5" y="5.5" width="3" height="9" rx="1"/><rect x="13" y="3" width="3" height="11.5" rx="1"/></svg>Project Status</button>
+      <button class="tab" role="tab" data-v="reports" id="rpTab" hidden><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4.5 17.5V3"/><path d="M4.5 3.5h10l-2 3.5 2 3.5h-10"/></svg>Reported issues<span class="badge" id="rpBadge" hidden>0</span></button>
+      <div class="nav-h admin-only" hidden>HR</div>
       <button class="tab" role="tab" data-v="org"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7.5" y="2.5" width="5" height="4" rx="1"/><rect x="2.5" y="13.5" width="5" height="4" rx="1"/><rect x="12.5" y="13.5" width="5" height="4" rx="1"/><path d="M10 6.5v3.5M5 13.5V10h10v3.5"/></svg>Org Chart</button>
       <button class="tab" role="tab" data-v="timeoff"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="4" width="15" height="13.5" rx="2"/><path d="M2.5 8h15M6.5 2.5v3M13.5 2.5v3M7.5 12.5l2 2 3.5-3.5"/></svg>Time Off Management<span class="badge" id="leaveBadge" hidden>0</span></button>
-      <button class="tab" role="tab" data-v="pay"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="5" width="15" height="10" rx="2"/><circle cx="10" cy="10" r="2.3"/><path d="M5.5 8v4M14.5 8v4"/></svg>Timesheet &amp; Payroll</button>
       <button class="tab" role="tab" data-v="roster"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="3"/><circle cx="14.5" cy="8" r="2.2"/><path d="M2 17c0-2.8 2.2-5 5-5s5 2.2 5 5M13 12.5c2.5 0 5 1.6 5 4.5"/></svg>Roster</button>
       <button class="tab" role="tab" data-v="leave"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 3c4 2 6 5 6 9H4c0-4 2-7 6-9zM10 12v6M7 18h6"/></svg>Leave plans</button>
+      <button class="tab" role="tab" data-v="admin" id="adminTab" hidden><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 2l7 3v5c0 4-3 7-7 8-4-1-7-4-7-8V5z"/><path d="M7 10l2 2 4-4"/></svg>Employees &amp; access</button>
+      <div class="nav-h admin-only" hidden>Finance &amp; Accounts</div>
+      <button class="tab" role="tab" data-v="pay"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="5" width="15" height="10" rx="2"/><circle cx="10" cy="10" r="2.3"/><path d="M5.5 8v4M14.5 8v4"/></svg>Timesheet &amp; Payroll</button>
       <button class="tab" role="tab" data-v="acct" id="acTab" hidden><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="2.5" width="14" height="15" rx="2"/><path d="M6.5 6h7M6.5 9.5h2M11.5 9.5h2M6.5 13h2M11.5 13h2"/></svg>Accounts</button>
-      <button class="tab" role="tab" data-v="reports" id="rpTab" hidden><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4.5 17.5V3"/><path d="M4.5 3.5h10l-2 3.5 2 3.5h-10"/></svg>Reported issues<span class="badge" id="rpBadge" hidden>0</span></button>
-      <button class="tab" role="tab" data-v="admin" id="adminTab" hidden><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 2l7 3v5c0 4-3 7-7 8-4-1-7-4-7-8V5z"/><path d="M7 10l2 2 4-4"/></svg>Admin</button>
+      <div class="nav-h admin-only" hidden>Legal</div>
+      <button class="tab admin-only" role="tab" data-v="legal" id="legalTab" hidden><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 3v14M5 17h10M4 7h12M6 7l-3 6h6zM14 7l-3 6h6z"/></svg>Legal &amp; Compliance</button>
     </nav>
     <div class="rc" id="railClock" hidden>
       <div class="rc-top"><b id="rcTime">--:--</b><span class="rc-st" id="rcSt">Not clocked in</span></div>
@@ -1810,6 +1821,15 @@ td .neg,.td-neg{color:#b23a26;font-weight:700}.ps-spd{display:flex;align-items:c
         <select id="rpFCk" aria-label="Checker"><option value="">All checkers</option><option value="location">Location checker</option><option value="text">Text checker</option><option value="email">Email checker</option></select><input id="rpFQ" type="search" placeholder="Search ticket number, name or text"></div>
       <div class="panel"><div class="tbl"><table class="rp-tab" id="rpTable"><thead><tr><th>Ticket</th><th>Reported</th><th class="rp-by">By</th><th>Checker</th><th>Problem</th><th>Checker said → should be</th><th>Status</th></tr></thead><tbody id="rpList"></tbody></table></div><p class="hint" id="rpEmpty" hidden></p></div>
     </section>
+    <section class="view" data-view="hub" hidden>
+      <div class="vhead"><div><h1>Admin hub</h1><p>Everything that needs a decision, and every department in one place.</p></div><span class="hint" id="hubAsOf"></span></div>
+      <div class="panel"><div class="vhead" style="margin:0 0 10px"><h3 style="margin:0">Needs attention</h3><span class="hint" id="hubAttN"></span></div><div class="hub-att" id="hubAtt"></div></div>
+      <div class="hub-grid" id="hubDeps"></div>
+    </section>
+    <section class="view" data-view="legal" hidden>
+      <div class="vhead"><div><h1>Legal &amp; Compliance</h1><p>Contracts, NDAs, client agreements, policies and the compliance calendar.</p></div></div>
+      <div class="panel"><h3>Coming in the next step</h3><ul class="hint" style="margin:8px 0 0;line-height:1.8"><li><b>Contracts register:</b> client agreements, NDAs and vendor contracts with start, end and renewal dates, and the file attached</li><li><b>Compliance calendar:</b> GST and TDS filings, PF/ESI, licence and registration renewals, with reminders before each due date</li><li><b>Policies:</b> company policies employees read and accept (like procedures)</li><li><b>Employee agreements:</b> offer letters, NDAs and appointment letters per person</li></ul></div>
+    </section>
     <section class="view" data-view="admin" hidden>
       <div class="msg" id="setupMsg" hidden style="margin-bottom:16px"><b>First-time setup.</b> Create your own account with Admin rights now. After that, the admin area is locked and opens only for people who sign in with an Admin account. When you're done, sign out and sign back in with your new admin email and password.</div>
       <div class="vhead"><div><h1>Admin</h1><p>Manage employee logins and profiles, and post announcements. Edit shifts on the Schedule page and approve leave on Leave plans.</p></div><span class="pill ok" id="accCount">0 accounts</span></div>
@@ -2279,7 +2299,7 @@ function startAdminData() {
 function applyRole() {
   const wantsAdmin = me ? ((me.access === 'admin' && !!me.active) || me.key === OWNER) : false;
   const was = isAdmin; isAdmin = wantsAdmin && canEditDb;
-  $('adminTab').hidden = !isAdmin;
+  $('adminTab').hidden = !isAdmin; if (!isAdmin && document.querySelector('.view[data-view="hub"]:not([hidden]), .view[data-view="legal"]:not([hidden])')) setTimeout(() => go('home'));
   $('acTab').hidden = !isAdmin; if (!isAdmin && document.querySelector('.view[data-view="acct"]:not([hidden])')) setTimeout(() => go('home'));
   $('rpTab').hidden = !me && !isAdmin; try { renderReports(); } catch (e) {}
   document.querySelectorAll('.tab[data-v="roster"], [data-go="roster"]').forEach(e => e.hidden = !isAdmin); document.querySelectorAll('.tab[data-v="leave"]').forEach(e => e.hidden = true);
@@ -2791,11 +2811,13 @@ document.addEventListener('click', e => { if (e.target.closest('.tab[data-v="acc
 /* ---------- navigation ---------- */
 const tabs=[...document.querySelectorAll('.tab')];
 function go(v){
-  if (v === 'acct' && window.__acLoad) window.__acLoad();
+  if ((v === 'acct' || v === 'hub') && window.__acLoad && isAdmin) window.__acLoad();
+  if ((v === 'hub' || v === 'legal') && !isAdmin) v = 'home';
+  if (v === 'hub') setTimeout(() => { try { renderHub(); } catch (e) { console.error(e); } }, 0);
   if (v === 'pfhub') v = 'pf';
   if (v === 'bench' || v === 'benchhub') v = 'guides';
   if (v === 'leave') v = 'timeoff';
-  if (!['home','pstat','roster','reports','acct','schedule','leave','timeoff','org','clock','pay','links','profile','guides','pf','pfsrc','eto','roi','csm','benchhub','bprof','bemail','bphone','bintro','bemailbrief','bphonebrief','bzipbrief','bzipsteps','bnamebrief','bnamesteps','brief','admin'].includes(v) || (v==='admin' && !isAdmin) || (v==='roster' && !isAdmin) || (v==='acct' && !isAdmin) || (v==='clock' && me && !selfClock() && !isAdmin)) v='home';
+  if (!['hub','legal','home','pstat','roster','reports','acct','schedule','leave','timeoff','org','clock','pay','links','profile','guides','pf','pfsrc','eto','roi','csm','benchhub','bprof','bemail','bphone','bintro','bemailbrief','bphonebrief','bzipbrief','bzipsteps','bnamebrief','bnamesteps','brief','admin'].includes(v) || (v==='admin' && !isAdmin) || (v==='roster' && !isAdmin) || (v==='acct' && !isAdmin) || (v==='clock' && me && !selfClock() && !isAdmin)) v='home';
   const vv = GDOCS[v] ? 'gdoc' : v === 'links' ? 'guides' : v; if (GDOCS[v]) { gdKey = v; renderGdoc(); }
   document.querySelectorAll('.view').forEach(s => s.hidden = s.dataset.view !== vv);
   tabs.forEach(t => t.setAttribute('aria-selected', t.dataset.v === (['pf', 'pfsrc', 'links', 'benchhub', 'brief'].includes(v) || GDOCS[v] ? 'guides' : v)));
@@ -3226,7 +3248,7 @@ function renderHours(){
     $('hStatusL').textContent = 'Working right now'; $('hStatus').textContent = working + (working === 1 ? ' person' : ' people');
   }
 }
-function renderHome(){ try { renderWeekMine(); } catch (e) {} try { renderWlRemind(); } catch (e) {} try { renderHomeAmend(); } catch (e) { console.error(e); } setTimeout(() => { try { applyHomeMin(); } catch (e) {} }, 0); try { renderHomeLeave(); } catch (e) { console.error(e); } try { renderHolidayWish(); } catch (e) { console.error(e); }
+function renderHome(){ try { renderWeekMine(); } catch (e) {} try { renderHub(); } catch (e) {} try { renderWlRemind(); } catch (e) {} try { renderHomeAmend(); } catch (e) { console.error(e); } setTimeout(() => { try { applyHomeMin(); } catch (e) {} }, 0); try { renderHomeLeave(); } catch (e) { console.error(e); } try { renderHolidayWish(); } catch (e) { console.error(e); }
   try { renderPay(); } catch (e) { console.error(e); }
   queueCharts(); renderWa();
   renderHours();
@@ -5117,6 +5139,55 @@ function renderWeekTeam(){ const box = $('psWeekP'), bd = $('psBoard'); if (!box
     </tbody></table></div><p class="hint" style="margin:8px 0 0">${met.length} of ${rows.filter(r => r.s.target).length} ${isNow ? 'have met the target so far' : 'met the target'}. Targets: set each person's own in Admin → Edit employee (empty = ${WEEK_TARGET}, 0 = none; escalation staff have none unless set). Counting started with Data Lot 1 (${fdW(wkFrom())}). Approved weekend work counts towards the week. ⚠ in Min / file: under ${QUICK_MIN} minute a file, worth a quality check.</p>`;
   box.querySelectorAll('[data-wkn]').forEach(b => b.onclick = () => { wkSel = addDays(ws, +b.dataset.wkn); if (wkSel > addDays(wkStart(todayStr()), 7)) wkSel = addDays(wkStart(todayStr()), 7); renderWeekTeam(); });
   $('wkBoardT').onchange = async e => { try { await db.doc('projPlan/weekly').set({...cfg, board: e.target.checked, updatedAt: new Date().toISOString()}); toast(e.target.checked ? 'Leaderboard shown to the team' : 'Leaderboard hidden'); } catch (x) { toast('That couldn\'t be saved.'); } }; }
+// ----- Admin hub: what needs a decision, and each department at a glance -----
+function hubData(){ const today = todayStr(), m = monthKey(new Date()), att = [], ppl = people();
+  const add = (sev, n, text, dep, view) => { if (n) att.push({sev, n, text, dep, view}); };
+  // HR
+  const lv = (() => { try { return pendingAll().length; } catch (e) { return 0; } })(); add('warn', lv, 'leave request' + (lv === 1 ? '' : 's') + ' to review', 'HR', 'timeoff');
+  const pr = Object.values(profReqAll || {}).filter(r => r && r.status === 'pending').length; add('warn', pr, 'profile change request' + (pr === 1 ? '' : 's'), 'HR', 'admin');
+  const annW = anns.filter(a => people().filter(p => p.access !== 'admin').some(p => !annAckAt(annAckAll[p.key], a.key))).length; add('info', annW, 'announcement' + (annW === 1 ? '' : 's') + ' not yet accepted by everyone', 'HR', 'home');
+  // Finance: overtime, weekend work, carry-over, last month's payslips
+  let ot = 0; otReqAll.forEach(r => Object.entries(r.days || {}).forEach(([k, q]) => { if (!q || !q.hours) return; const a = otApprAll[r.key] && otApprAll[r.key].days && otApprAll[r.key].days[k]; if (!a || a.at < q.at) ot++; }));
+  add('warn', ot, 'overtime request' + (ot === 1 ? '' : 's') + ' to approve', 'Finance', 'clock');
+  let wkp = 0; otReqAll.forEach(r => Object.keys(r.wkPre || {}).forEach(k => { if (k >= today && !wkPreDec(r.key, k)) wkp++; })); add('bad', wkp, 'request' + (wkp === 1 ? '' : 's') + ' to work on a weekend', 'Finance', 'admin');
+  const wkh = (() => { const c = $('wkCount'); return c && !c.hidden ? Math.max(0, (parseInt(c.textContent) || 0) - wkp) : 0; })(); add('warn', wkh, 'weekend work day' + (wkh === 1 ? '' : 's') + ' to approve as overtime', 'Finance', 'admin');
+  let cy = 0; Object.entries(carryReqAll || {}).forEach(([key, r]) => { cy += carryItems(r, carryApprAll[key]).filter(x => x.status === 'pending').length; }); add('warn', cy, 'carry-over request' + (cy === 1 ? '' : 's'), 'Finance', 'clock');
+  const lm = monthKey(new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)), paid = ppl.filter(p => payAll[p.key] && +payAll[p.key].amount > 0), pub = paid.filter(p => (slipsAll[slipId(p.key, lm)] || {}).status === 'published').length;
+  add(new Date().getDate() > 7 ? 'bad' : 'info', paid.length - pub, 'payslip' + (paid.length - pub === 1 ? '' : 's') + ' for ' + new Date(lm + '-01T00:00').toLocaleDateString(undefined, {month: 'long'}) + ' not published yet', 'Finance', 'pay');
+  // Operations
+  const rp = (reportsAll || []).filter(r => (r.status || 'new') === 'new').length; add('warn', rp, 'new reported issue' + (rp === 1 ? '' : 's'), 'Operations', 'reports');
+  const wsC = wkCur(), wkB = ppl.filter(p => p.clock !== false).map(p => wkStat(p, wsC)).filter(w => w.target && (w.status === 'behind' || w.status === 'warn')).length; add('warn', wkB, (wkB === 1 ? 'person is' : 'people are') + ' behind the weekly Profile target', 'Operations', 'pstat');
+  const L = lotsAll().find(x => x.status !== 'done'), S = stat(m), Ls = L ? lotStat(L, S) : null; if (Ls && Ls.leftT === 0) add('info', 1, 'Data Lot ' + Ls.n + ' is finished: mark it complete and add the next lot', 'Operations', 'pstat');
+  (S.team.lateTasks || []).forEach(x => add('bad', 1, x.n + ' will miss its deadline (' + fdW(x.dl) + ')', 'Operations', 'pstat'));
+  // Accounts
+  const ar = (() => { try { return acAR(); } catch (e) { return []; } })(), ap = (() => { try { return acAP(); } catch (e) { return []; } })(), cur = (acSet && acSet.currency) || 'INR';
+  const od = ar.filter(x => x.st && x.st[1] === 'Overdue'); add('bad', od.length, 'overdue invoice' + (od.length === 1 ? '' : 's') + ' (' + money(od.reduce((a, x) => a + x.bal, 0), cur) + ')', 'Accounts', 'acct');
+  const apd = ap.filter(x => x.st && x.st[1] === 'Overdue'); add('bad', apd.length, 'overdue bill' + (apd.length === 1 ? '' : 's') + ' to pay (' + money(apd.reduce((a, x) => a + x.bal, 0), cur) + ')', 'Accounts', 'acct');
+  const rank = {bad: 0, warn: 1, info: 2}; att.sort((a, b) => rank[a.sev] - rank[b.sev]);
+  return {att, ppl, S, Ls, ar, ap, cur, ot, wkp, wkh, cy, lm, paid, pub, rp, wkB, lv, pr, annW, today}; }
+function renderHub(){ if (!isAdmin) return; const H = hubData(), b = $('hubBadge'), urgent = H.att.filter(a => a.sev !== 'info').length; if (b) { b.textContent = urgent; b.hidden = !urgent; }
+  if (!$('hubAtt') || document.querySelector('.view[data-view="hub"]').hidden) return;
+  $('hubAsOf').textContent = 'As of ' + new Date().toLocaleString(undefined, {weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
+  $('hubAttN').textContent = H.att.length ? H.att.length + ' item' + (H.att.length === 1 ? '' : 's') : '';
+  $('hubAtt').innerHTML = H.att.length ? H.att.map(a => `<button type="button" class="hub-a ${a.sev}" data-go="${a.view}"><b>${a.n}</b><span>${esc(a.text)}</span><span class="dep">${a.dep} ›</span></button>`).join('') : '<p class="empty">✓ Nothing needs your attention right now.</p>';
+  const onLv = H.ppl.filter(p => onLeave(p.email, H.today)).length, inNow = H.ppl.filter(p => { const pr = presence[String(p.email).toLowerCase()]; return pr && pr.day === H.today && pr.working; }).length;
+  const arOut = H.ar.reduce((a, x) => a + (x.bal || 0), 0), apOut = H.ap.reduce((a, x) => a + (x.bal || 0), 0), wsC = wkCur();
+  const wkMet = H.ppl.filter(p => p.clock !== false).map(p => wkStat(p, wsC)).filter(w => w.target), metN = wkMet.filter(w => w.status === 'met').length;
+  const K = (v, t, bad) => `<div><b class="${bad ? 'bad' : ''}">${v}</b><span>${t}</span></div>`, Lk = (v, t) => `<button type="button" data-go="${v}">${t}</button>`;
+  const dep = (icon, name, c, kpis, links, soon) => `<div class="panel hub-d" style="--dc:${c}"><h3><i>${icon}</i>${name}</h3>${kpis ? `<div class="hub-k">${kpis}</div>` : ''}${soon ? `<p class="hub-soon">${soon}</p>` : ''}<div class="hub-links">${links}</div></div>`;
+  $('hubDeps').innerHTML = [
+    dep('⚙️', 'Operations', '#2a78d6', K(H.Ls ? fmtN(H.Ls.leftT) : '—', H.Ls ? 'files left in Data Lot ' + H.Ls.n : 'no data lot open') + K(fmtN(H.S.team.today), 'files done today') + K(wkMet.length ? metN + ' / ' + wkMet.length : '—', 'met the weekly target', H.wkB > 0) + K(H.rp, 'new reported issues', H.rp > 0),
+      Lk('pstat', 'Project Status') + Lk('schedule', 'Schedule') + Lk('reports', 'Reported issues') + Lk('links', 'Checkers & links')),
+    dep('👥', 'HR', '#1baf7a', K(H.ppl.length, 'active employees') + K(inNow, 'working now') + K(onLv, 'on leave today') + K(H.lv + H.pr, 'requests to review', H.lv + H.pr > 0),
+      Lk('admin', 'Employees & access') + Lk('timeoff', 'Time off') + Lk('org', 'Org chart') + Lk('roster', 'Roster')),
+    dep('💰', 'Finance & Payroll', '#7b5bd6', K(H.paid.length ? H.pub + ' / ' + H.paid.length : '—', 'payslips published for ' + new Date(H.lm + '-01T00:00').toLocaleDateString(undefined, {month: 'short'}), H.pub < H.paid.length) + K(H.ot + H.wkh, 'overtime to approve', H.ot + H.wkh > 0) + K(H.wkp, 'weekend work requests', H.wkp > 0) + K(H.cy, 'carry-over requests', H.cy > 0),
+      Lk('pay', 'Timesheet & Payroll') + Lk('admin', 'Weekend approvals')),
+    dep('📒', 'Accounts', '#c98a00', K(money(arOut, H.cur), 'receivable (clients owe)') + K(money(apOut, H.cur), 'payable (we owe)') + K(H.ar.filter(x => x.st && x.st[1] === 'Overdue').length, 'overdue invoices', H.ar.some(x => x.st && x.st[1] === 'Overdue')) + K(Object.keys(acInv || {}).length, 'invoices in total'),
+      Lk('acct', 'Accounts')),
+    dep('⚖️', 'Legal & Compliance', '#b4513a', '', Lk('legal', 'Open'), 'Next step: contracts register, compliance calendar with reminders, policies and employee agreements.'),
+    dep('💻', 'IT & Assets', '#5b6b62', '', '', 'Planned: laptop and asset register, software licences and who has access to what.')].join('');
+}
+document.addEventListener('click', e => { const b = e.target.closest('#hubAtt [data-go], #hubDeps [data-go]'); if (!b) return; go(b.dataset.go); });
 // ----- the page -----
 const fmtN = n => n == null ? '—' : Math.round(n).toLocaleString();
 const fdS = d => new Date(d + 'T00:00').toLocaleDateString(undefined, {day: 'numeric', month: 'short'});
