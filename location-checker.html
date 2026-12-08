@@ -171,7 +171,7 @@ const A = {m: '<span class="bf-a m">✓ Match</span>', n: '<span class="bf-a n">
   function clean(raw){ const parts = raw.split(',').map(x => x.trim()).filter(Boolean).map((x, i) => i > 0 && NAMES[nameKey(x)] ? NAMES[nameKey(x)] : x); let metro = null;
     parts.forEach((pt, i) => { let x = pt, hit = false; if (/^greater\s+/i.test(x)) { x = x.replace(/^greater\s+/i, ''); hit = true; }
       // LinkedIn in other languages: "Harrisburg und Umgebung", "Großraum München", "Région de Paris", "Madrid y alrededores", "São Paulo e Região", "Milano e dintorni"…
-      if (FOREIGN_SUF.test(x)) { x = x.replace(FOREIGN_SUF, '').trim(); hit = true; } if (FOREIGN_PRE.test(x)) { x = x.replace(FOREIGN_PRE, '').trim(); hit = true; } if (AREA.test(x)) { x = x.replace(AREA, '').trim(); hit = true; }
+      if (FOREIGN_SUF.test(x)) { x = x.replace(FOREIGN_SUF, '').trim(); hit = true; } if (FOREIGN_PRE.test(x)) { x = x.replace(FOREIGN_PRE, '').trim(); hit = true; } if (AREA.test(x) && (i === 0 || !/\bregion$/i.test(x))) { x = x.replace(AREA, '').trim(); hit = true; }   /* "Brussels Region", "Flemish Region" after the town are official regions, not metro wording */
       if (/^(san francisco|sf)$/i.test(x) && /bay/i.test(pt)) x = 'San Francisco'; 
       if (/\bcity\s+county$/i.test(x)) x = x.replace(/\s+county$/i, '');   // "Baltimore City County" (a city that is its own county) -> "Baltimore City"
       if (hit && x) metro = raw.trim(); if (x) parts[i] = x; });
@@ -192,7 +192,12 @@ const A = {m: '<span class="bf-a m">✓ Match</span>', n: '<span class="bf-a n">
     const low = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
     const want = c.parts.slice(1).map(low).map(x => ab[x] || x).filter(x => x && !/^(united states( of america)?|usa|us|u\.s\.a?\.?)$/.test(x));
     // with a county or state and a country written ("Cat and Fiddle Inn, Cheshire, United Kingdom"), the county or state must match: the country alone is not enough
-    const fits = h => !want.length || (want.length >= 2 && c.parts.length >= 3 ? low(h.display_name).includes(want[0]) : want.some(w => low(h.display_name).includes(w)));
+    // regions written another way ("Brussels Region" = Brussels-Capital, "Flemish Region" = Flanders) still fit when a key word matches, or when the result is a real town in the right country
+    const GEN = /^(region|regional|county|state|province|provincia|community|comunidad|capital|metropolitan|area|district|department|of|the|de|del|la)$/;
+    const fits = h => { const disp = low(h.display_name); if (!want.length) return true; if (!(want.length >= 2 && c.parts.length >= 3)) return want.some(w => disp.includes(w));
+      if (disp.includes(want[0]) || want[0].split(/[\s-]+/).some(w => w.length >= 4 && !GEN.test(w) && disp.includes(w))) return true;
+      const town = /^(city|town|village|municipality|suburb|borough)$/.test(h.addresstype || h.type || '') && (h.category === 'place' || h.category === 'boundary' || h.class === 'place' || h.class === 'boundary');
+      return town && disp.includes(want[want.length - 1]); };
     const log = c.tried || (c.tried = []), tryQ = async (t, land) => { let h = await geocode(t, cc, land); if (h && !fits(h)) { log.push({q: t, country: cc || '', found: null, skipped: h.display_name}); return null; } log.push({q: t, country: cc || '', found: h ? h.display_name : null}); return h; };
     for (const t of tries) { const h = await tryQ(t); if (h) return h; }
     // a metro written without hyphens ("Dallas Fort Worth Area", "Minneapolis St Paul Area"): drop words from the end until a real place is found (Dallas Fort Worth -> Dallas)
@@ -269,9 +274,16 @@ const A = {m: '<span class="bf-a m">✓ Match</span>', n: '<span class="bf-a n">
       ['County / district', [LA.county, LA.district].filter(Boolean).join(' · '), [LB.county, LB.district].filter(Boolean).join(' · '), sameDist, 30],
       ['City / town', LA.city, LB.city, eq(LA.city, LB.city) === 0 && sameDist === 1 ? 'near' : eq(LA.city, LB.city), 20],
       ['Neighbourhood / suburb', LA.hood, LB.hood, eq(LA.hood, LB.hood), 10]];
-    let metroRow = ['Metro area', ca.metro || LA.city || '—', cb.metro || LB.city || '—', eq(LA.cc, LB.cc) === 0 ? 0 : ((eq(LA.city, LB.city) === 1 && eq(LA.state, LB.state) !== 0 && d <= 60) || d <= 40 || sameDist === 1 && eq(LA.state, LB.state) !== 0 ? 1 : 0), 0];
+    // Europe: a wider metro area than in the US (50 km, or 65 km around the big metros: London, Paris, Madrid, Berlin, Milan…), and the same county or region always counts
+    const EUC = /^(gb|ie|fr|de|nl|be|lu|it|es|pt|ch|at|li|dk|se|no|fi|is|pl|cz|sk|hu|si|hr|ro|bg|gr|ee|lv|lt|mt|cy|rs|ba|me|mk|al|ua|md|by)$/, eu = EUC.test(LA.cc || '') && EUC.test(LB.cc || '');
+    const BIG = /^(london|paris|madrid|barcelona|berlin|munich|milan|rome|amsterdam|brussels|bruxelles|vienna|wien|stockholm|copenhagen|kobenhavn|dublin|lisbon|lisboa|warsaw|warszawa|prague|praha|budapest|athens|hamburg|frankfurt am main|frankfurt|manchester|birmingham|glasgow|zurich|oslo|helsinki|lyon|marseille|naples|napoli|turin|torino|cologne|koln|stuttgart|dusseldorf|rotterdam|the hague|bucharest|sofia|valencia|seville|sevilla|porto|krakow|antwerp)$/;
+    const big = [LA, LB].some(L => BIG.test(norm(L.city).normalize('NFD').replace(/[\u0300-\u036f]/g, ''))), MKM = eu ? (big ? 65 : 50) : 40;
+    const sameCo = sameDist === 1 && eq(LA.state, LB.state) !== 0;
+    // Europe: the same region is accepted as a match (the first level inside the country; in England the region such as "North West", as England itself is too big)
+    const regOf = L => L.cc === 'gb' && /^england$/i.test(L.state || '') ? L.district : L.state, sameReg = eu && regOf(LA) && regOf(LB) && norm(regOf(LA)) === norm(regOf(LB));
+    let metroRow = ['Metro area', ca.metro || LA.city || '—', cb.metro || LB.city || '—', eq(LA.cc, LB.cc) === 0 ? 0 : ((eq(LA.city, LB.city) === 1 && eq(LA.state, LB.state) !== 0 && d <= 60) || d <= MKM || sameCo ? 1 : 0), 0];
     let got = 0, tot = 0; rows.forEach(([, , , s, w]) => { if (s !== null && w) { tot += w; got += (s === 'near' ? .8 : s) * w; } });
-    let pct = tot ? Math.round(got / tot * 100) : 0; if (d > 40) pct = Math.min(pct, 45); else if (d <= 40) pct = Math.max(pct, 75); if (sameDist === 1 && eq(LA.state, LB.state) !== 0) pct = Math.max(pct, 85); if (eq(LA.cc, LB.cc) === 0) pct = Math.min(pct, 10);
+    let pct = tot ? Math.round(got / tot * 100) : 0; if (d > MKM) pct = Math.min(pct, 45); else pct = Math.max(pct, 75); if (sameCo) pct = Math.max(pct, 85); if (eq(LA.cc, LB.cc) === 0) pct = Math.min(pct, 10);
     stat('busy', '<span class="sc-bar"><i style="width:85%"></i></span><span>Checking the nearest airport, railway station and university for both places…</span>');
     let la2 = null, lb2 = null, apA = null, apB = null; try { [apA, apB] = await Promise.all([nearestAirports(pa), nearestAirports(pb)]); } catch (e) {}
     try { [la2, lb2] = await Promise.all([landmarks(pa), landmarks(pb)]); } catch (e) { la2 = lb2 = null; }
@@ -281,28 +293,30 @@ const A = {m: '<span class="bf-a m">✓ Match</span>', n: '<span class="bf-a n">
     const lmRows = [...(apA && apB ? [['Nearest airport', apTxt(apA.air), apTxt(apB.air), sAir], ...(apA.intl || apB.intl ? [['Nearest large airport', apTxt(apA.intl || apA.air), apTxt(apB.intl || apB.air), sIntl]] : [])] : []),
       ...(la2 && lb2 ? [['Nearest railway station', lmTxt(la2.rail), lmTxt(lb2.rail), sRail], ['Nearest university', lmTxt(la2.uni), lmTxt(lb2.uni), sUni]] : [])];
     // close places that share a station or a university, or an airport when they are near, are treated as the same area
-    const lmNear = d > 40 && d <= 60 && (sRail === 1 || sUni === 1);   // a shared airport alone is not enough: it is shown for the reviewer
+    const lmNear = d > MKM && d <= MKM + 20 && (sRail === 1 || sUni === 1);   // a shared airport alone is not enough: it is shown for the reviewer
     if (lmNear) pct = Math.max(pct, 72);
     // suggested answer: same metro area = Match (a suburb and its main city are the same); a different metro area, even in the same state, is Not a match
     // "San Francisco Bay Area", "Dallas-Fort Worth Metroplex": a metro area is much bigger than one city, so it allows a wider distance,
     // and every city named in it counts (Dallas, Fort Worth)
-    const mName = String(ca.metro || cb.metro || ''), metroSide = !!mName, wide = /bay area|region|metroplex|-/i.test(mName) ? 80 : /metropolitan|metro\b|^greater/i.test(mName) ? 60 : metroSide ? 45 : 40;   // a region with several cities (Bay Area, Metroplex, "A-B Area") is wider than "Greater X"
+    const mName = String(ca.metro || cb.metro || ''), metroSide = !!mName, wide = Math.max(/bay area|region|metroplex|-/i.test(mName) ? 80 : /metropolitan|metro\b|^greater/i.test(mName) ? 60 : metroSide ? 45 : 40, metroSide && eu ? MKM + 10 : 0);   // a region with several cities (Bay Area, Metroplex, "A-B Area") is wider than "Greater X"
     const named = c => c.metro ? c.metro.split(',')[0].replace(/^greater\s+/i, '').replace(/\s+(metropolitan|metro|metroplex|bay|region|urban)?\s*(area|region|metroplex|metro)$/i, '').split(/\s*-\s*/).map(norm) : [];
     const namedHit = d <= 120 && named(ca).some(x => x && (norm(LB.city) === x || norm(LB.county) === x)) || named(cb).some(x => x && (norm(LA.city) === x || norm(LA.county) === x));
     const inB = isArea(hb) && inShape(pa, hb.geojson), inA = isArea(ha) && inShape(pb, ha.geojson);
-    const METRO_KM = 40, sameMetro = eq(LA.cc, LB.cc) !== 0 && ((eq(LA.city, LB.city) === 1 && eq(LA.state, LB.state) !== 0 && d <= 60) || sameDist === 1 && d <= METRO_KM || d <= METRO_KM);
+    const METRO_KM = MKM, sameMetro = eq(LA.cc, LB.cc) !== 0 && ((eq(LA.city, LB.city) === 1 && eq(LA.state, LB.state) !== 0 && d <= 60) || sameDist === 1 && d <= METRO_KM || d <= METRO_KM);
     if (lmNear || inA || inB || namedHit || metroSide && d <= wide && eq(LA.cc, LB.cc) !== 0) metroRow = [...metroRow.slice(0, 3), 1, 0];
+    if (sameReg) { metroRow = [...metroRow.slice(0, 3), 1, 0]; pct = Math.max(pct, 80); }
     let ans, why;
     if (eq(LA.cc, LB.cc) === 0) { ans = 'n'; why = 'Different countries.'; }
     else if (!LA.city && !LA.county && !LA.district || !LB.city && !LB.county && !LB.district) { ans = 'c'; why = 'One side is only a state or country, so the metro area can\'t be worked out.'; }
     else if (eq(LA.city, LB.city) === 1 && eq(LA.state, LB.state) !== 0 && d <= 60) { ans = 'm'; why = 'Same city, so the same metro area.'; }
     else if (eq(LA.city, LB.city) === 1) { ans = 'n'; why = 'Same city name, but a different place: ' + esc(LA.city) + ', ' + esc(LA.state || '') + ' and ' + esc(LB.city) + ', ' + esc(LB.state || '') + ' are ' + Math.round(d) + ' km apart.'; }
-    else if (sameDist === 1 && eq(LA.state, LB.state) !== 0) { ans = 'm'; why = 'Different town, but the same county and state (' + esc([LA.county, LA.district].filter(Boolean)[0] || '') + '), so the same area' + (d > 40 ? ' even though they are ' + Math.round(d) + ' km apart.' : '.'); }
+    else if (sameCo) { ans = 'm'; why = 'Different town, but the same county and state (' + esc([LA.county, LA.district].filter(Boolean)[0] || '') + '), so the same area' + (d > MKM ? ' even though they are ' + Math.round(d) + ' km apart.' : '.'); }
     else if (inA || inB) { ans = 'm'; why = (inB ? '“' + esc(ra) + '” lies inside the boundary of ' + esc(LB.city || LB.county || 'the other place') : '“' + esc(rb) + '” lies inside the boundary of ' + esc(LA.city || LA.county || 'the other place')) + ', so it is the same area (see the map).'; }
     else if (namedHit) { ans = 'm'; why = 'The metro area name includes ' + esc(LA.city && named(cb).includes(norm(LA.city)) ? LA.city : LB.city) + ', so it is the same metro area.'; }
     else if (metroSide && d <= wide && eq(LA.cc, LB.cc) !== 0) { ans = 'm'; why = 'One side is a whole metro area (“' + esc(ca.metro || cb.metro) + '”) and the other place is ' + Math.round(d) + ' km from its centre, inside the usual size of a metro area.'; }
     else if (sameMetro) { ans = 'm'; why = 'Same metro area: ' + Math.round(d) + ' km apart (a suburb and its main city count as the same).'; }
     else if (lmNear) { ans = 'm'; why = Math.round(d) + ' km apart, but they share the same ' + [sRail === 1 ? 'nearest railway station' : '', sUni === 1 ? 'nearest university' : ''].filter(Boolean).join(' and ') + ', so they are the same area.'; }
+    else if (sameReg) { ans = 'm'; why = 'Same region (' + esc(regOf(LA)) + '), ' + Math.round(d) + ' km apart: in Europe the same region counts as a match.'; }
     else { ans = 'n'; why = 'Different metro areas (' + Math.round(d) + ' km apart)' + (eq(LA.state, LB.state) === 1 ? ', even though the state is the same.' : '.'); }
     if (ca.metro || cb.metro) why += ` “${esc(ca.metro || cb.metro)}” is read as the city it is named after.`;
     // a place that is not on the map was replaced by its county or region: that area is too big to decide the metro area
@@ -325,7 +339,7 @@ const A = {m: '<span class="bf-a m">✓ Match</span>', n: '<span class="bf-a n">
       <div class="tbl"><table class="lc-tab"><thead><tr><th>Check</th><th>THE FILE SAYS</th><th>PUBLIC PROFILE SAYS</th><th>Result</th></tr></thead><tbody>
         ${rows.concat([metroRow]).map(([n, a, b, s]) => `<tr class="${n === 'Metro area' ? 'key' : ''}"><td><b>${n}</b>${n === 'Metro area' ? '<div class="hint" style="font-size:11.5px">decides the answer</div>' : ''}</td><td>${esc(a || '—')}</td><td>${esc(b || '—')}</td><td class="st">${mark(s)}</td></tr>`).join('')}
         ${lmRows.map(([n, a, b, s2]) => `<tr><td><b>${n}</b></td><td>${a}</td><td>${b}</td><td class="st">${mark(s2)}</td></tr>`).join('')}${la2 ? '' : '<tr><td><b>Station / university</b></td><td colspan="3" class="hint">Couldn\'t load the nearest railway station and university right now (the map service was busy). The airports above still show.</td></tr>'}
-        <tr><td><b>Distance</b></td><td colspan="2">${d < 1 ? 'Under 1 km apart' : Math.round(d).toLocaleString() + ' km apart'}</td><td class="st">${d <= 40 ? '<span class="ok">✓ Same metro area</span>' : lmNear ? '<span class="ok">✓ Same area (shared landmarks)</span>' : '<span class="no">✗ Different metro area</span>'}</td></tr>
+        <tr><td><b>Distance</b></td><td colspan="2">${d < 1 ? 'Under 1 km apart' : Math.round(d).toLocaleString() + ' km apart'}</td><td class="st">${d <= MKM ? '<span class="ok">✓ Same metro area</span>' : lmNear ? '<span class="ok">✓ Same area (shared landmarks)</span>' : '<span class="no">✗ Different metro area</span>'}</td></tr>
       </tbody></table></div></div>`;
     drawMap(ha, hb, pa, pb);
     stat('done', `<span class="sc-tick">✓</span>Compare complete · <b>${pct}% match</b>`); }
