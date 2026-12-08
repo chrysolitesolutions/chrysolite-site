@@ -1344,6 +1344,7 @@ td .neg,.td-neg{color:#b23a26;font-weight:700}.ps-spd{display:flex;align-items:c
           <span class="hm-go">Open My Workday →</span>
         </button>
       </div>
+      <div class="panel admin-only" id="hmAttP" hidden><div class="vhead" style="margin:0 0 10px"><h3 style="margin:0">Needs attention</h3><span class="hint" id="hubAttN"></span></div><div class="hub-att" id="hubAtt"></div></div>
       <div id="hmHoliday"></div>
       <div id="hmWeek"></div>
       <div class="panel hm-amend" id="hmAmend" hidden><div class="vhead" style="margin:0 0 10px;align-items:baseline"><h3 style="margin:0">📝 Procedure amendments</h3><span class="hint">A page you accepted has changed. Read and accept just that page again.</span></div><div class="am-list" id="hmAmendList"></div></div>
@@ -1822,8 +1823,7 @@ td .neg,.td-neg{color:#b23a26;font-weight:700}.ps-spd{display:flex;align-items:c
       <div class="panel"><div class="tbl"><table class="rp-tab" id="rpTable"><thead><tr><th>Ticket</th><th>Reported</th><th class="rp-by">By</th><th>Checker</th><th>Problem</th><th>Checker said → should be</th><th>Status</th></tr></thead><tbody id="rpList"></tbody></table></div><p class="hint" id="rpEmpty" hidden></p></div>
     </section>
     <section class="view" data-view="hub" hidden>
-      <div class="vhead"><div><h1>Admin hub</h1><p>Everything that needs a decision, and every department in one place.</p></div><span class="hint" id="hubAsOf"></span></div>
-      <div class="panel"><div class="vhead" style="margin:0 0 10px"><h3 style="margin:0">Needs attention</h3><span class="hint" id="hubAttN"></span></div><div class="hub-att" id="hubAtt"></div></div>
+      <div class="vhead"><div><h1>Admin hub</h1><p>Every department in one place. What needs a decision is on Home.</p></div><span class="hint" id="hubAsOf"></span></div>
       <div class="hub-grid" id="hubDeps"></div>
     </section>
     <section class="view" data-view="legal" hidden>
@@ -5166,10 +5166,10 @@ function hubData(){ const today = todayStr(), m = monthKey(new Date()), att = []
   const rank = {bad: 0, warn: 1, info: 2}; att.sort((a, b) => rank[a.sev] - rank[b.sev]);
   return {att, ppl, S, Ls, ar, ap, cur, ot, wkp, wkh, cy, lm, paid, pub, rp, wkB, lv, pr, annW, today}; }
 function renderHub(){ if (!isAdmin) return; const H = hubData(), b = $('hubBadge'), urgent = H.att.filter(a => a.sev !== 'info').length; if (b) { b.textContent = urgent; b.hidden = !urgent; }
-  if (!$('hubAtt') || document.querySelector('.view[data-view="hub"]').hidden) return;
+  if ($('hubAtt')) { $('hubAttN').textContent = H.att.length ? H.att.length + ' item' + (H.att.length === 1 ? '' : 's') : '';
+    $('hubAtt').innerHTML = H.att.length ? H.att.map(a => `<button type="button" class="hub-a ${a.sev}" data-go="${a.view}"><b>${a.n}</b><span>${esc(a.text)}</span><span class="dep">${a.dep} ›</span></button>`).join('') : '<p class="empty">✓ Nothing needs your attention right now.</p>'; }
+  if (document.querySelector('.view[data-view="hub"]').hidden) return;
   $('hubAsOf').textContent = 'As of ' + new Date().toLocaleString(undefined, {weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
-  $('hubAttN').textContent = H.att.length ? H.att.length + ' item' + (H.att.length === 1 ? '' : 's') : '';
-  $('hubAtt').innerHTML = H.att.length ? H.att.map(a => `<button type="button" class="hub-a ${a.sev}" data-go="${a.view}"><b>${a.n}</b><span>${esc(a.text)}</span><span class="dep">${a.dep} ›</span></button>`).join('') : '<p class="empty">✓ Nothing needs your attention right now.</p>';
   const onLv = H.ppl.filter(p => onLeave(p.email, H.today)).length, inNow = H.ppl.filter(p => { const pr = presence[String(p.email).toLowerCase()]; return pr && pr.day === H.today && pr.working; }).length;
   const arOut = H.ar.reduce((a, x) => a + (x.bal || 0), 0), apOut = H.ap.reduce((a, x) => a + (x.bal || 0), 0), wsC = wkCur();
   const wkMet = H.ppl.filter(p => p.clock !== false).map(p => wkStat(p, wsC)).filter(w => w.target), metN = wkMet.filter(w => w.status === 'met').length;
