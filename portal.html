@@ -209,6 +209,11 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gem);box
 .rc + .who{margin-top:0}.rail{overflow-y:auto}
 @media(max-width:860px){.rc{display:none!important}}
 @media(max-width:860px){.rail nav{display:flex;overflow-x:auto;flex:1;min-width:0;gap:4px}}
+.lg-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}@media(max-width:800px){.lg-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}.lg-kpis div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:2px}.lg-kpis b{font:800 24px var(--display)}.lg-kpis b.bad{color:#b4513a}.lg-kpis b.warn{color:#a86a00}.lg-kpis span{font-size:12.5px;color:var(--ink-soft)}
+.lg-tabs{display:flex;gap:6px;margin-bottom:12px}.lg-tabs button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 16px;font:700 14px var(--body);cursor:pointer;color:var(--ink)}.lg-tabs button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.lg-tab{width:100%;border-collapse:collapse;font-size:13.5px}.lg-tab th{text-align:left;font:600 11px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft);padding:7px 8px;border-bottom:1px solid var(--line)}.lg-tab td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}.lg-tab tr.click{cursor:pointer}.lg-tab tr.click:hover td{background:color-mix(in srgb,var(--gem) 6%,transparent)}.lg-tab small{display:block;color:var(--ink-soft);font-size:12px}
+.lg-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.lg-form .f{display:grid;gap:4px}.lg-form .f.w{grid-column:1/-1}.lg-form input,.lg-form select,.lg-form textarea{width:100%;box-sizing:border-box}@media(max-width:600px){.lg-form{grid-template-columns:1fr}}
+.lg-up{display:grid;gap:8px}.lg-occ{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px}.lg-occ .d{text-align:center;font:800 20px var(--display);line-height:1}.lg-occ .d small{display:block;font:600 11px var(--mono);color:var(--ink-soft);margin-top:3px}.lg-occ.bad{border-left:4px solid #e2513b}.lg-occ.warn{border-left:4px solid #eda100}.lg-occ.ok{opacity:.6}
 .nav-h{font:700 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);opacity:.75;padding:12px 12px 2px}
 .hub-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}@media(max-width:1000px){.hub-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.hub-grid{grid-template-columns:1fr}}
 .hub-d{display:grid;gap:10px;align-content:start;border-top:4px solid var(--dc)}.hub-d h3{margin:0;display:flex;gap:8px;align-items:center;font:800 17px var(--display)}.hub-d h3 i{font-style:normal;font-size:20px}.hub-k{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.hub-k div{background:var(--surface-2);border-radius:10px;padding:8px 10px;display:grid;gap:2px}.hub-k b{font:800 20px var(--display)}.hub-k b.bad{color:#b4513a}.hub-k span{font-size:12px;color:var(--ink-soft)}
@@ -1827,9 +1832,14 @@ td .neg,.td-neg{color:#b23a26;font-weight:700}.ps-spd{display:flex;align-items:c
       <div class="hub-grid" id="hubDeps"></div>
     </section>
     <section class="view" data-view="legal" hidden>
-      <div class="vhead"><div><h1>Legal &amp; Compliance</h1><p>Contracts, NDAs, client agreements, policies and the compliance calendar.</p></div></div>
-      <div class="panel"><h3>Coming in the next step</h3><ul class="hint" style="margin:8px 0 0;line-height:1.8"><li><b>Contracts register:</b> client agreements, NDAs and vendor contracts with start, end and renewal dates, and the file attached</li><li><b>Compliance calendar:</b> GST and TDS filings, PF/ESI, licence and registration renewals, with reminders before each due date</li><li><b>Policies:</b> company policies employees read and accept (like procedures)</li><li><b>Employee agreements:</b> offer letters, NDAs and appointment letters per person</li></ul></div>
+      <div class="vhead"><div><h1>Legal &amp; Compliance</h1><p>Contracts and agreements with their renewal dates, and the compliance calendar of filings and renewals with reminders.</p></div></div>
+      <div class="lg-kpis" id="lgKpis"></div>
+      <div class="lg-tabs" role="tablist"><button type="button" class="on" data-lgt="ct">📄 Contracts</button><button type="button" data-lgt="cc">📅 Compliance calendar</button></div>
+      <div class="panel" id="lgCt"></div>
+      <div class="panel" id="lgCc" hidden></div>
     </section>
+    <dialog class="pw-dlg cf-dlg lt-wide" id="lgDlg" aria-labelledby="lgDlgT"><form id="lgForm" novalidate style="display:grid;gap:10px"><h3 id="lgDlgT" style="margin:0"></h3><div class="lg-form" id="lgFields"></div><div class="msg err" id="lgErr" hidden></div>
+      <div class="row" style="justify-content:space-between;gap:8px"><button class="btn btn-ghost" type="button" id="lgDel" hidden style="color:#a5281c">Delete</button><span style="display:flex;gap:8px;margin-left:auto"><button class="btn btn-ghost" type="button" id="lgX">Cancel</button><button class="btn btn-gem" type="submit" id="lgSave">Save</button></span></div></form></dialog>
     <section class="view" data-view="admin" hidden>
       <div class="msg" id="setupMsg" hidden style="margin-bottom:16px"><b>First-time setup.</b> Create your own account with Admin rights now. After that, the admin area is locked and opens only for people who sign in with an Admin account. When you're done, sign out and sign back in with your new admin email and password.</div>
       <div class="vhead"><div><h1>Admin</h1><p>Manage employee logins and profiles, and post announcements. Edit shifts on the Schedule page and approve leave on Leave plans.</p></div><span class="pill ok" id="accCount">0 accounts</span></div>
@@ -2275,6 +2285,9 @@ function startAdminData() {
   watch('acClients', db.collection('clients'), s => { acClients = {}; s.docs.forEach(d => acClients[d.id] = d.data()); renderAcct(); }, true);
   watch('acSet', db.doc('acctSettings/main'), s => { acSet = s.exists ? s.data() : {}; renderAcct(); }, true); };
   if (document.querySelector('.view[data-view="acct"]:not([hidden])')) window.__acLoad();
+  // legal & compliance (admins only)
+  watch('lgCt', db.collection('legalContracts'), s => { lgCtAll = {}; s.docs.forEach(d => lgCtAll[d.id] = d.data()); renderLegal(); try { renderHub(); } catch (e) {} }, true);
+  watch('lgCc', db.collection('legalCompliance'), s => { lgCcAll = {}; s.docs.forEach(d => lgCcAll[d.id] = d.data()); renderLegal(); try { renderHub(); } catch (e) {} }, true);
   // reported checker issues: optional so a missing Firestore rule never shows the error banner
   watch('reports', db.collection('checkerReports'), s => { reportsAll = s.docs.map(d => ({id: d.id, ...d.data()})).sort((a, b) => (b.n || 0) - (a.n || 0)); renderReports(); }, true);
   watch('compAll', db.collection('compLeave'), s => { compAll = {}; s.docs.forEach(d => compAll[d.id] = d.data()); renderComp(); renderProfile(); });
@@ -2814,6 +2827,7 @@ function go(v){
   if ((v === 'acct' || v === 'hub') && window.__acLoad && isAdmin) window.__acLoad();
   if ((v === 'hub' || v === 'legal') && !isAdmin) v = 'home';
   if (v === 'hub') setTimeout(() => { try { renderHub(); } catch (e) { console.error(e); } }, 0);
+  if (v === 'legal') setTimeout(() => { try { renderLegal(); } catch (e) { console.error(e); } }, 0);
   if (v === 'pfhub') v = 'pf';
   if (v === 'bench' || v === 'benchhub') v = 'guides';
   if (v === 'leave') v = 'timeoff';
@@ -5139,6 +5153,77 @@ function renderWeekTeam(){ const box = $('psWeekP'), bd = $('psBoard'); if (!box
     </tbody></table></div><p class="hint" style="margin:8px 0 0">${met.length} of ${rows.filter(r => r.s.target).length} ${isNow ? 'have met the target so far' : 'met the target'}. Targets: set each person's own in Admin → Edit employee (empty = ${WEEK_TARGET}, 0 = none; escalation staff have none unless set). Counting started with Data Lot 1 (${fdW(wkFrom())}). Approved weekend work counts towards the week. ⚠ in Min / file: under ${QUICK_MIN} minute a file, worth a quality check.</p>`;
   box.querySelectorAll('[data-wkn]').forEach(b => b.onclick = () => { wkSel = addDays(ws, +b.dataset.wkn); if (wkSel > addDays(wkStart(todayStr()), 7)) wkSel = addDays(wkStart(todayStr()), 7); renderWeekTeam(); });
   $('wkBoardT').onchange = async e => { try { await db.doc('projPlan/weekly').set({...cfg, board: e.target.checked, updatedAt: new Date().toISOString()}); toast(e.target.checked ? 'Leaderboard shown to the team' : 'Leaderboard hidden'); } catch (x) { toast('That couldn\'t be saved.'); } }; }
+// ----- Legal & Compliance: contracts register and compliance calendar -----
+let lgCtAll = {}, lgCcAll = {}, lgTab = 'ct', lgEdit = null;
+const LG_TYPES = ['Client agreement', 'NDA', 'Vendor / supplier', 'Employment / offer letter', 'Lease / rent', 'Software / licence', 'Insurance', 'Other'];
+const LG_CATS = ['GST', 'TDS', 'PF / ESI', 'Professional tax', 'Income tax', 'ROC / MCA', 'Licence / registration', 'Insurance', 'Other'];
+const LG_REP = {none: 'Once', monthly: 'Every month', quarterly: 'Every quarter', yearly: 'Every year'};
+const daysTo = d => Math.round((new Date(d + 'T00:00') - new Date(todayStr() + 'T00:00')) / 864e5);
+// a contract's state: expired, ending soon (within its notice period, at least 30 days), active, or no end date
+function lgCtState(c){ if (c.status === 'closed') return ['', 'Closed']; if (!c.end) return ['ok', 'Active · no end date']; const n = daysTo(c.end), warn = Math.max(30, +c.notice || 0);
+  return n < 0 ? ['off', 'Expired ' + fdS(c.end)] : n <= warn ? ['warn', 'Ends in ' + n + ' day' + (n === 1 ? '' : 's')] : ['ok', 'Active']; }
+// a filing's dates: the first due date, then every month / quarter / year; the next one not done
+const lgAdd = (d, rep) => { const x = new Date(d + 'T00:00'), day = x.getDate(); if (rep === 'monthly') x.setMonth(x.getMonth() + 1, 1); else if (rep === 'quarterly') x.setMonth(x.getMonth() + 3, 1); else if (rep === 'yearly') x.setFullYear(x.getFullYear() + 1, x.getMonth(), 1); else return null;
+  x.setDate(Math.min(day, new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate())); return ymd(x); };
+function lgOccs(c, until){ const out = []; let d = c.due; for (let i = 0; d && d <= until && i < 400; i++) { out.push(d); d = lgAdd(d, c.repeat); } return out; }
+function lgUpcoming(daysAhead){ const until = addDays(todayStr(), daysAhead || 60), today = todayStr(), list = [];
+  Object.entries(lgCcAll).forEach(([id, c]) => { if (!c.due || c.off) return; const done = c.done || {}, rem = +c.remind || 7;
+    lgOccs(c, until).forEach(d => { const isDone = !!done[d]; if (isDone && d < addDays(today, -30)) return; if (!isDone && d < addDays(today, -365)) return; const n = daysTo(d);
+      list.push({id, c, d, done: isDone, n, sev: isDone ? 'ok' : n < 0 ? 'bad' : n <= rem ? 'warn' : ''}); }); });
+  return list.sort((a, b) => a.d.localeCompare(b.d)); }
+function lgStats(){ const ct = Object.values(lgCtAll).filter(c => c.status !== 'closed'), st = ct.map(lgCtState), up = lgUpcoming(60);
+  return {active: st.filter(x => x[0] === 'ok').length, ending: st.filter(x => x[0] === 'warn').length, expired: st.filter(x => x[0] === 'off').length, total: ct.length,
+    overdue: up.filter(x => x.sev === 'bad').length, dueSoon: up.filter(x => x.sev === 'warn').length, next30: up.filter(x => !x.done && x.n >= 0 && x.n <= 30).length}; }
+function renderLegal(){ if (!isAdmin || !$('lgCt')) return; const S = lgStats();
+  $('lgKpis').innerHTML = `<div><b>${S.total}</b><span>contracts on file</span></div><div><b class="${S.ending ? 'warn' : ''}">${S.ending}</b><span>ending soon</span></div><div><b class="${S.expired ? 'bad' : ''}">${S.expired}</b><span>expired, not closed</span></div><div><b class="${S.overdue ? 'bad' : S.dueSoon ? 'warn' : ''}">${S.overdue + S.dueSoon}</b><span>filings overdue or due soon</span></div>`;
+  document.querySelectorAll('[data-lgt]').forEach(b => b.classList.toggle('on', b.dataset.lgt === lgTab)); $('lgCt').hidden = lgTab !== 'ct'; $('lgCc').hidden = lgTab !== 'cc';
+  const cts = Object.entries(lgCtAll).map(([id, c]) => ({id, ...c, st: lgCtState(c)})).sort((a, b) => ({off: 0, warn: 1, ok: 2, '': 3})[a.st[0]] - ({off: 0, warn: 1, ok: 2, '': 3})[b.st[0]] || String(a.end || '9999').localeCompare(String(b.end || '9999')));
+  $('lgCt').innerHTML = `<div class="vhead" style="margin:0 0 10px;align-items:center"><h3 style="margin:0">Contracts register</h3><button class="btn btn-gem" type="button" data-lgnew="ct">+ Add contract</button></div>
+    ${cts.length ? `<div class="tbl"><table class="lg-tab"><thead><tr><th>Contract</th><th>With</th><th>Type</th><th>Start</th><th>End</th><th>Status</th><th>Value</th><th>File</th></tr></thead><tbody>${cts.map(c => `<tr class="click" data-lgedit="ct:${esc(c.id)}"><td><b>${esc(c.title)}</b>${c.notes ? `<small>${esc(String(c.notes).slice(0, 80))}</small>` : ''}</td><td>${esc(c.party || '')}</td><td>${esc(c.type || '')}</td><td>${c.start ? fdS(c.start) : '—'}</td><td>${c.end ? fdW(c.end) : '—'}${c.notice ? `<small>${c.notice} days' notice${c.autoRenew ? ' · renews itself' : ''}</small>` : c.autoRenew ? '<small>renews itself</small>' : ''}</td><td><span class="pill ${c.st[0]}">${esc(c.st[1])}</span></td><td>${c.value ? money(+c.value, c.currency || 'INR') : '—'}</td><td>${c.link ? `<a href="${esc(c.link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Open ↗</a>` : '—'}</td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">No contracts yet. Add client agreements, NDAs, vendor contracts and leases to see their renewal dates in one place.</p>'}`;
+  const up = lgUpcoming(60), items = Object.entries(lgCcAll).map(([id, c]) => ({id, ...c})).sort((a, b) => String(a.title).localeCompare(String(b.title)));
+  $('lgCc').innerHTML = `<div class="vhead" style="margin:0 0 10px;align-items:center"><h3 style="margin:0">Next 60 days</h3><div style="display:flex;gap:8px;flex-wrap:wrap">${items.length ? '' : '<button class="btn btn-ghost" type="button" id="lgSeed">Add common Indian filings</button>'}<button class="btn btn-gem" type="button" data-lgnew="cc">+ Add filing or renewal</button></div></div>
+    <div class="lg-up">${up.length ? up.map(o => `<div class="lg-occ ${o.sev}"><div class="d">${new Date(o.d + 'T00:00').getDate()}<small>${new Date(o.d + 'T00:00').toLocaleDateString(undefined, {month: 'short'})}</small></div><div><b>${esc(o.c.title)}</b> <span class="hint">· ${esc(o.c.category || '')}${o.c.owner ? ' · ' + esc(o.c.owner) : ''}</span><div class="hint">${o.done ? '✓ Done ' + (o.c.done[o.d].by ? 'by ' + esc(o.c.done[o.d].by) : '') : o.n < 0 ? '⚠ Overdue by ' + -o.n + ' day' + (o.n === -1 ? '' : 's') : o.n === 0 ? 'Due today' : 'Due in ' + o.n + ' day' + (o.n === 1 ? '' : 's')} · ${LG_REP[o.c.repeat || 'none']}</div></div>
+      <div>${o.done ? `<button class="mini" type="button" data-lgundo="${esc(o.id)}|${o.d}">Undo</button>` : `<button class="mini ok-btn" type="button" data-lgdone="${esc(o.id)}|${o.d}">✓ Mark done</button>`}</div></div>`).join('') : '<p class="empty">Nothing due in the next 60 days.</p>'}</div>
+    <h3 style="margin:18px 0 8px">All filings and renewals</h3>
+    ${items.length ? `<div class="tbl"><table class="lg-tab"><thead><tr><th>Filing / renewal</th><th>Category</th><th>Repeats</th><th>Next due</th><th>Remind</th><th>Owner</th></tr></thead><tbody>${items.map(c => { const nx = lgOccs(c, addDays(todayStr(), 800)).find(d => !(c.done || {})[d] && d >= addDays(todayStr(), -365)); return `<tr class="click" data-lgedit="cc:${esc(c.id)}"><td><b>${esc(c.title)}</b>${c.notes ? `<small>${esc(String(c.notes).slice(0, 90))}</small>` : ''}</td><td>${esc(c.category || '')}</td><td>${LG_REP[c.repeat || 'none']}</td><td>${nx ? fdW(nx) : '—'}</td><td>${+c.remind || 7} days before</td><td>${esc(c.owner || '')}</td></tr>`; }).join('')}</tbody></table></div>` : '<p class="empty">No filings yet. Press <b>Add common Indian filings</b> for GST, TDS, PF/ESI and yearly returns, then check the dates with your accountant.</p>'}
+    <p class="hint" style="margin:10px 0 0">Filings show on Home under Needs attention from their reminder day until they are marked done.</p>`;
+  if ($('lgSeed')) $('lgSeed').onclick = lgSeed; }
+const lgF = (id, label, html, wide) => `<div class="f${wide ? ' w' : ''}"><label for="${id}">${label}</label>${html}</div>`;
+function lgOpen(kind, id){ const c = id ? (kind === 'ct' ? lgCtAll : lgCcAll)[id] || {} : {}; lgEdit = {kind, id}; const v = k => esc(c[k] ?? ''), sel = (k, opts, d) => `<select id="lg_${k}">${opts.map(o => { const [val, t] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(val)}"${(c[k] ?? d) === val ? ' selected' : ''}>${esc(t)}</option>`; }).join('')}</select>`;
+  $('lgDlgT').textContent = (id ? 'Edit ' : 'Add ') + (kind === 'ct' ? 'contract' : 'filing or renewal'); $('lgDel').hidden = !id; $('lgErr').hidden = true;
+  $('lgFields').innerHTML = kind === 'ct' ? lgF('lg_title', 'Contract name', `<input id="lg_title" value="${v('title')}" placeholder="e.g. SeekOut services agreement">`, true) + lgF('lg_party', 'With (client, vendor or person)', `<input id="lg_party" value="${v('party')}">`) + lgF('lg_type', 'Type', sel('type', LG_TYPES, 'Client agreement'))
+      + lgF('lg_start', 'Start date', `<input type="date" id="lg_start" value="${v('start')}">`) + lgF('lg_end', 'End date <span class="hint">(empty = no end)</span>', `<input type="date" id="lg_end" value="${v('end')}">`)
+      + lgF('lg_notice', 'Notice period (days)', `<input type="number" min="0" id="lg_notice" value="${v('notice')}" placeholder="e.g. 30">`) + lgF('lg_autoRenew', 'Renewal', sel('autoRenew', [['', 'Must be renewed'], ['1', 'Renews itself']], ''))
+      + lgF('lg_value', 'Value <span class="hint">(optional)</span>', `<input type="number" min="0" step="0.01" id="lg_value" value="${v('value')}">`) + lgF('lg_status', 'Status', sel('status', [['', 'Open'], ['closed', 'Closed / ended']], ''))
+      + lgF('lg_link', 'Document link <span class="hint">(Google Drive, OneDrive…)</span>', `<input id="lg_link" value="${v('link')}" placeholder="https://drive.google.com/…">`, true) + lgF('lg_notes', 'Notes', `<textarea id="lg_notes" rows="2">${v('notes')}</textarea>`, true)
+    : lgF('lg_title', 'Filing or renewal', `<input id="lg_title" value="${v('title')}" placeholder="e.g. GSTR-3B">`, true) + lgF('lg_category', 'Category', sel('category', LG_CATS, 'GST')) + lgF('lg_repeat', 'Repeats', sel('repeat', Object.entries(LG_REP), 'monthly'))
+      + lgF('lg_due', 'First / next due date', `<input type="date" id="lg_due" value="${v('due')}">`) + lgF('lg_remind', 'Remind (days before)', `<input type="number" min="0" id="lg_remind" value="${c.remind ?? 7}">`)
+      + lgF('lg_owner', 'Who does it', `<input id="lg_owner" value="${v('owner')}" placeholder="e.g. Accountant / Christy">`) + lgF('lg_off', 'Status', sel('off', [['', 'Active'], ['1', 'Stopped']], '')) + lgF('lg_notes', 'Notes', `<textarea id="lg_notes" rows="2">${v('notes')}</textarea>`, true);
+  const d = $('lgDlg'); try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } setTimeout(() => $('lg_title').focus(), 30); }
+$('lgX').onclick = () => $('lgDlg').close();
+$('lgForm').addEventListener('submit', async e => { e.preventDefault(); if (!isAdmin || !lgEdit) return; const g = k => { const el = $('lg_' + k); return el ? el.value.trim() : ''; }, err = $('lgErr'), fail = t => { err.textContent = t; err.hidden = false; };
+  if (!g('title')) return fail('Enter a name.'); const {kind, id} = lgEdit, cur = id ? (kind === 'ct' ? lgCtAll : lgCcAll)[id] || {} : {};
+  let doc; if (kind === 'ct') { if (g('start') && g('end') && g('end') < g('start')) return fail('The end date is before the start date.'); const lk = g('link'); if (lk && !/^https?:\/\//i.test(lk)) return fail('The document link must start with https://');
+    doc = {...cur, title: g('title').slice(0, 160), party: g('party').slice(0, 120), type: g('type'), start: g('start'), end: g('end'), notice: +g('notice') || 0, autoRenew: g('autoRenew') === '1', value: +g('value') || 0, status: g('status'), link: lk.slice(0, 500), notes: g('notes').slice(0, 1000)}; }
+  else { if (!g('due')) return fail('Enter the due date.'); doc = {...cur, title: g('title').slice(0, 160), category: g('category'), repeat: g('repeat'), due: g('due'), remind: Math.max(0, +g('remind') || 0), owner: g('owner').slice(0, 80), off: g('off') === '1', notes: g('notes').slice(0, 1000), done: cur.done || {}}; }
+  doc.updatedAt = new Date().toISOString(); doc.by = me ? me.name : 'Admin'; $('lgSave').disabled = true;
+  try { const col = kind === 'ct' ? 'legalContracts' : 'legalCompliance'; if (id) await db.doc(col + '/' + id).set(doc); else await db.collection(col).add(doc); $('lgDlg').close(); toast('Saved'); }
+  catch (x) { fail('It couldn\'t be saved (' + ((x && x.code) || 'error') + ').'); } finally { $('lgSave').disabled = false; } });
+$('lgDel').onclick = async () => { if (!lgEdit || !lgEdit.id || !confirm('Delete this ' + (lgEdit.kind === 'ct' ? 'contract' : 'filing') + '?')) return; try { await db.doc((lgEdit.kind === 'ct' ? 'legalContracts/' : 'legalCompliance/') + lgEdit.id).delete(); $('lgDlg').close(); toast('Deleted'); } catch (x) { toast('It couldn\'t be deleted.'); } };
+document.addEventListener('click', async e => { const t = e.target.closest('[data-lgt]'); if (t) { lgTab = t.dataset.lgt; renderLegal(); return; }
+  const n = e.target.closest('[data-lgnew]'); if (n) { lgOpen(n.dataset.lgnew); return; } const ed = e.target.closest('[data-lgedit]'); if (ed) { const [k, id] = ed.dataset.lgedit.split(':'); lgOpen(k, id); return; }
+  const dn = e.target.closest('[data-lgdone], [data-lgundo]'); if (!dn || !isAdmin) return; const [id, d] = (dn.dataset.lgdone || dn.dataset.lgundo).split('|'), c = lgCcAll[id]; if (!c) return; dn.disabled = true;
+  const done = {...(c.done || {})}; if (dn.dataset.lgdone) done[d] = {by: me ? me.name : 'Admin', at: new Date().toISOString()}; else delete done[d];
+  try { await db.doc('legalCompliance/' + id).set({...c, done}); toast(dn.dataset.lgdone ? 'Marked done' : 'Undone'); } catch (x) { dn.disabled = false; toast('It couldn\'t be saved.'); } });
+// common Indian statutory dates to start from (the admin checks them with the accountant)
+async function lgSeed(){ if (!isAdmin || !confirm('Add the common Indian filings (GST, TDS, PF/ESI, income tax, ROC)? Check each date with your accountant afterwards; you can edit or stop any of them.')) return;
+  const y = new Date().getFullYear(), mo = new Date().getMonth(), nextDay = day => { const d = new Date(y, mo, day); if (ymd(d) < todayStr()) d.setMonth(d.getMonth() + 1); return ymd(d); }, nextYear = (m, day) => { const d = new Date(y, m - 1, day); if (ymd(d) < todayStr()) d.setFullYear(y + 1); return ymd(d); };
+  const nextQ = () => ['07-31', '10-31', '01-31', '05-31'].map(md => { let d = y + '-' + md; if (d < todayStr()) d = (y + 1) + '-' + md; return d; }).sort()[0];
+  const L = [['GSTR-1 (outward supplies)', 'GST', 'monthly', nextDay(11)], ['GSTR-3B (summary return and GST payment)', 'GST', 'monthly', nextDay(20)], ['TDS deposit (previous month)', 'TDS', 'monthly', nextDay(7)],
+    ['TDS return (24Q / 26Q)', 'TDS', 'quarterly', nextQ()], ['PF contribution and ECR', 'PF / ESI', 'monthly', nextDay(15)], ['ESI contribution', 'PF / ESI', 'monthly', nextDay(15)], ['Professional tax', 'Professional tax', 'monthly', nextDay(20)],
+    ['Advance tax instalment', 'Income tax', 'quarterly', ['06-15', '09-15', '12-15', '03-15'].map(md => { let d = y + '-' + md; if (d < todayStr()) d = (y + 1) + '-' + md; return d; }).sort()[0]], ['Income tax return (company)', 'Income tax', 'yearly', nextYear(10, 31)],
+    ['ROC annual filing: AOC-4 (financial statements)', 'ROC / MCA', 'yearly', nextYear(10, 30)], ['ROC annual filing: MGT-7 (annual return)', 'ROC / MCA', 'yearly', nextYear(11, 29)], ['GSTR-9 (GST annual return)', 'GST', 'yearly', nextYear(12, 31)]];
+  try { for (const [title, category, repeat, due] of L) await db.collection('legalCompliance').add({title, category, repeat, due, remind: repeat === 'monthly' ? 5 : 14, owner: '', notes: 'Standard date: check with your accountant.', done: {}, updatedAt: new Date().toISOString(), by: me ? me.name : 'Admin'}); toast(L.length + ' filings added'); } catch (x) { toast('They couldn\'t be added (' + ((x && x.code) || 'error') + ').'); } }
 // ----- Admin hub: what needs a decision, and each department at a glance -----
 function hubData(){ const today = todayStr(), m = monthKey(new Date()), att = [], ppl = people();
   const add = (sev, n, text, dep, view) => { if (n) att.push({sev, n, text, dep, view}); };
@@ -5163,6 +5248,9 @@ function hubData(){ const today = todayStr(), m = monthKey(new Date()), att = []
   const ar = (() => { try { return acAR(); } catch (e) { return []; } })(), ap = (() => { try { return acAP(); } catch (e) { return []; } })(), cur = (acSet && acSet.currency) || 'INR';
   const od = ar.filter(x => x.st && x.st[1] === 'Overdue'); add('bad', od.length, 'overdue invoice' + (od.length === 1 ? '' : 's') + ' (' + money(od.reduce((a, x) => a + x.bal, 0), cur) + ')', 'Accounts', 'acct');
   const apd = ap.filter(x => x.st && x.st[1] === 'Overdue'); add('bad', apd.length, 'overdue bill' + (apd.length === 1 ? '' : 's') + ' to pay (' + money(apd.reduce((a, x) => a + x.bal, 0), cur) + ')', 'Accounts', 'acct');
+  // Legal
+  const LG = lgStats(); add('bad', LG.overdue, 'filing' + (LG.overdue === 1 ? '' : 's') + ' overdue', 'Legal', 'legal'); add('warn', LG.dueSoon, 'filing' + (LG.dueSoon === 1 ? '' : 's') + ' due soon', 'Legal', 'legal');
+  add('bad', LG.expired, 'contract' + (LG.expired === 1 ? '' : 's') + ' expired', 'Legal', 'legal'); add('warn', LG.ending, 'contract' + (LG.ending === 1 ? '' : 's') + ' ending soon', 'Legal', 'legal');
   const rank = {bad: 0, warn: 1, info: 2}; att.sort((a, b) => rank[a.sev] - rank[b.sev]);
   return {att, ppl, S, Ls, ar, ap, cur, ot, wkp, wkh, cy, lm, paid, pub, rp, wkB, lv, pr, annW, today}; }
 function renderHub(){ if (!isAdmin) return; const H = hubData(), b = $('hubBadge'), urgent = H.att.filter(a => a.sev !== 'info').length; if (b) { b.textContent = urgent; b.hidden = !urgent; }
@@ -5184,7 +5272,7 @@ function renderHub(){ if (!isAdmin) return; const H = hubData(), b = $('hubBadge
       Lk('pay', 'Timesheet & Payroll') + Lk('admin', 'Weekend approvals')),
     dep('📒', 'Accounts', '#c98a00', K(money(arOut, H.cur), 'receivable (clients owe)') + K(money(apOut, H.cur), 'payable (we owe)') + K(H.ar.filter(x => x.st && x.st[1] === 'Overdue').length, 'overdue invoices', H.ar.some(x => x.st && x.st[1] === 'Overdue')) + K(Object.keys(acInv || {}).length, 'invoices in total'),
       Lk('acct', 'Accounts')),
-    dep('⚖️', 'Legal & Compliance', '#b4513a', '', Lk('legal', 'Open'), 'Next step: contracts register, compliance calendar with reminders, policies and employee agreements.'),
+    (() => { const LG = lgStats(); return dep('⚖️', 'Legal & Compliance', '#b4513a', K(LG.total, 'contracts on file') + K(LG.ending + LG.expired, 'ending soon or expired', LG.ending + LG.expired > 0) + K(LG.overdue, 'filings overdue', LG.overdue > 0) + K(LG.next30, 'filings in the next 30 days'), Lk('legal', 'Contracts') + Lk('legal', 'Compliance calendar')); })(),
     dep('💻', 'IT & Assets', '#5b6b62', '', '', 'Planned: laptop and asset register, software licences and who has access to what.')].join('');
 }
 document.addEventListener('click', e => { const b = e.target.closest('#hubAtt [data-go], #hubDeps [data-go]'); if (!b) return; go(b.dataset.go); });
