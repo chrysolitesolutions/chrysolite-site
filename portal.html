@@ -1354,6 +1354,7 @@ td .neg,.td-neg{color:#b23a26;font-weight:700}.ps-spd{display:flex;align-items:c
           <span class="hm-go">Open My Workday →</span>
         </button>
       </div>
+      <div class="panel" id="hmPol" hidden></div>
       <div class="panel admin-only" id="hmAttP" hidden><div class="vhead" style="margin:0 0 10px"><h3 style="margin:0">Needs attention</h3><span class="hint" id="hubAttN"></span></div><div class="hub-att" id="hubAtt"></div></div>
       <div id="hmHoliday"></div>
       <div id="hmWeek"></div>
@@ -1860,9 +1861,10 @@ td .neg,.td-neg{color:#b23a26;font-weight:700}.ps-spd{display:flex;align-items:c
     <section class="view" data-view="legal" hidden>
       <div class="vhead"><div><h1>Legal &amp; Compliance</h1><p>Contracts and agreements with their renewal dates, and the compliance calendar of filings and renewals with reminders.</p></div></div>
       <div class="lg-kpis" id="lgKpis"></div>
-      <div class="lg-tabs" role="tablist"><button type="button" class="on" data-lgt="ct">📄 Contracts</button><button type="button" data-lgt="cc">📅 Compliance calendar</button></div>
+      <div class="lg-tabs" role="tablist"><button type="button" class="on" data-lgt="ct">📄 Contracts</button><button type="button" data-lgt="cc">📅 Compliance calendar</button><button type="button" data-lgt="pol">📜 Policies</button></div>
       <div class="panel" id="lgCt"></div>
       <div class="panel" id="lgCc" hidden></div>
+      <div class="panel" id="lgPol" hidden></div>
     </section>
     <dialog class="pw-dlg cf-dlg lt-wide" id="lgDlg" aria-labelledby="lgDlgT"><form id="lgForm" novalidate style="display:grid;gap:10px"><h3 id="lgDlgT" style="margin:0"></h3><div class="lg-form" id="lgFields"></div><div class="msg err" id="lgErr" hidden></div>
       <div class="row" style="justify-content:space-between;gap:8px"><button class="btn btn-ghost" type="button" id="lgDel" hidden style="color:#a5281c">Delete</button><span style="display:flex;gap:8px;margin-left:auto"><button class="btn btn-ghost" type="button" id="lgX">Cancel</button><button class="btn btn-gem" type="submit" id="lgSave">Save</button></span></div></form></dialog>
@@ -2178,7 +2180,7 @@ const unsub = {};
 function acting(){ try { return !!actReal; } catch (e) { return false; } }
 function ownWritable(path){
   if (!me) return false;
-  return /^pfStatus\/[^/]+$/.test(path) || path === 'guideAck/' + me.key || path === 'assignAck/' + me.key || path === 'annAck/' + me.key || path === 'presence/' + me.key || path === 'mood/' + me.key || path === 'carryReq/' + me.key || path === 'timeclock/' + me.key || path === 'leaveRequests/' + me.key || path === 'otRequests/' + me.key || path === 'empInfo/' + me.key || path === 'empDocs/' + me.key || path === 'profileReq/' + me.key || path === 'photos/' + me.key || path === 'slipAck/' + me.key || path === 'workLog/' + me.key || path === 'activityCheck/' + me.key || (path.startsWith('leaveDecision/') && decisions.some(d => 'leaveDecision/' + d.key === path && d.email === me.email && d.sugg)) || (uid && (path === 'attendance/' + uid || path === 'leaveReq/' + uid));
+  return /^pfStatus\/[^/]+$/.test(path) || path === 'guideAck/' + me.key || path === 'assignAck/' + me.key || path === 'annAck/' + me.key || path === 'policyAck/' + me.key || path === 'presence/' + me.key || path === 'mood/' + me.key || path === 'carryReq/' + me.key || path === 'timeclock/' + me.key || path === 'leaveRequests/' + me.key || path === 'otRequests/' + me.key || path === 'empInfo/' + me.key || path === 'empDocs/' + me.key || path === 'profileReq/' + me.key || path === 'photos/' + me.key || path === 'slipAck/' + me.key || path === 'workLog/' + me.key || path === 'activityCheck/' + me.key || (path.startsWith('leaveDecision/') && decisions.some(d => 'leaveDecision/' + d.key === path && d.email === me.email && d.sugg)) || (uid && (path === 'attendance/' + uid || path === 'leaveReq/' + uid));
 }
 function guardDb(raw){
   const deny = () => Promise.reject({code: 'not_allowed', message: 'Only portal admins can change this.'});
@@ -2352,6 +2354,7 @@ function applyRole() {
   if (me && me.access === 'admin' && !canEditDb) { m.textContent = 'Your account is set as a portal admin, but you have view-only access to this portal. Ask the owner to give you the Editor level in the Share menu.'; m.hidden = false; } else m.hidden = true;
   if (isAdmin) startAdminData();
   try { startDeptData(); } catch (e) { console.error(e); }
+  try { startPolicies(); } catch (e) { console.error(e); }
   if (was !== isAdmin && !isAdmin && document.querySelector('.view[data-view="admin"]:not([hidden])')) go('home');
 }
 
@@ -5272,7 +5275,7 @@ function renderIT(){ if (!canD('it') || !$('itBody')) return; const S = itStats(
     box.innerHTML = `<h3 style="margin:0 0 6px">Who has what</h3><p class="hint" style="margin:0 0 10px">Equipment and software for each person. When someone leaves, everything listed here must be returned or removed (HR desk → Offboarding).</p>
       <div class="tbl"><table class="lg-tab"><thead><tr><th>Employee</th><th>Equipment</th><th>Software</th><th>Portal</th></tr></thead><tbody>${ps.map(p => { const eq = itOf(p.key), sw = itLicOf(p.key), off = hrOf(p).offboard;
         return `<tr><td><b>${esc(p.name)}</b>${off ? `<small style="color:#b4513a">Leaving${off.lastDay ? ' ' + fdS(off.lastDay) : ''}</small>` : ''}</td><td>${eq.map(([, a]) => `${esc(a.kind)} <b>${esc(a.tag || '')}</b>`).join('<br>') || '—'}</td><td>${sw.map(([, l]) => esc(l.name)).join(', ') || '—'}</td><td>${p.access === 'admin' ? '<span class="pill admin">Admin</span>' : '<span class="pill info">Contributor</span>'}${(p.depts || []).length ? ' ' + p.depts.map(d => `<span class="pill">${esc((DEPTS.find(x => x[0] === d) || [d, d])[1])}</span>`).join(' ') : ''}</td></tr>`; }).join('')}</tbody></table></div>`; } }
-function itOpen(kind, id){ const c = id ? (kind === 'eq' ? itAssets : itLic)[id] || {} : {}; itEdit = {kind, id}; const v = k => esc(c[k] ?? ''), ppl = people();
+function itOpen(kind, id){ polEdit = null; const c = id ? (kind === 'eq' ? itAssets : itLic)[id] || {} : {}; itEdit = {kind, id}; const v = k => esc(c[k] ?? ''), ppl = people();
   const sel = (k, opts, d) => `<select id="it_${k}">${opts.map(o => { const [val, t] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(val)}"${(c[k] ?? d) === val ? ' selected' : ''}>${esc(t)}</option>`; }).join('')}</select>`;
   $('lgDlgT').textContent = (id ? 'Edit ' : 'Add ') + (kind === 'eq' ? 'equipment' : 'software'); $('lgDel').hidden = !id; $('lgErr').hidden = true; lgEdit = null;
   $('lgFields').innerHTML = kind === 'eq' ? lgF('it_tag', 'Asset tag', `<input id="it_tag" value="${v('tag')}" placeholder="e.g. CS-LAP-001">`) + lgF('it_kind', 'Type', sel('kind', IT_KINDS, 'Laptop'))
@@ -5385,7 +5388,7 @@ function lgStats(){ const ct = Object.values(lgCtAll).filter(c => c.status !== '
     overdue: up.filter(x => x.sev === 'bad').length, dueSoon: up.filter(x => x.sev === 'warn').length, next30: up.filter(x => !x.done && x.n >= 0 && x.n <= 30).length}; }
 function renderLegal(){ if (!canD('legal') || !$('lgCt')) return; const S = lgStats();
   $('lgKpis').innerHTML = `<div><b>${S.total}</b><span>contracts on file</span></div><div><b class="${S.ending ? 'warn' : ''}">${S.ending}</b><span>ending soon</span></div><div><b class="${S.expired ? 'bad' : ''}">${S.expired}</b><span>expired, not closed</span></div><div><b class="${S.overdue ? 'bad' : S.dueSoon ? 'warn' : ''}">${S.overdue + S.dueSoon}</b><span>filings overdue or due soon</span></div>`;
-  document.querySelectorAll('[data-lgt]').forEach(b => b.classList.toggle('on', b.dataset.lgt === lgTab)); $('lgCt').hidden = lgTab !== 'ct'; $('lgCc').hidden = lgTab !== 'cc';
+  document.querySelectorAll('[data-lgt]').forEach(b => b.classList.toggle('on', b.dataset.lgt === lgTab)); $('lgCt').hidden = lgTab !== 'ct'; $('lgCc').hidden = lgTab !== 'cc'; $('lgPol').hidden = lgTab !== 'pol'; try { renderPolAdmin(); } catch (e) { console.error(e); }
   const cts = Object.entries(lgCtAll).map(([id, c]) => ({id, ...c, st: lgCtState(c)})).sort((a, b) => ({off: 0, warn: 1, ok: 2, '': 3})[a.st[0]] - ({off: 0, warn: 1, ok: 2, '': 3})[b.st[0]] || String(a.end || '9999').localeCompare(String(b.end || '9999')));
   $('lgCt').innerHTML = `<div class="vhead" style="margin:0 0 10px;align-items:center"><h3 style="margin:0">Contracts register</h3><button class="btn btn-gem" type="button" data-lgnew="ct">+ Add contract</button></div>
     ${cts.length ? `<div class="tbl"><table class="lg-tab"><thead><tr><th>Contract</th><th>With</th><th>Type</th><th>Start</th><th>End</th><th>Status</th><th>Value</th><th>File</th></tr></thead><tbody>${cts.map(c => `<tr class="click" data-lgedit="ct:${esc(c.id)}"><td><b>${esc(c.title)}</b>${c.notes ? `<small>${esc(String(c.notes).slice(0, 80))}</small>` : ''}</td><td>${esc(c.party || '')}</td><td>${esc(c.type || '')}</td><td>${c.start ? fdS(c.start) : '—'}</td><td>${c.end ? fdW(c.end) : '—'}${c.notice ? `<small>${c.notice} days' notice${c.autoRenew ? ' · renews itself' : ''}</small>` : c.autoRenew ? '<small>renews itself</small>' : ''}</td><td><span class="pill ${c.st[0]}">${esc(c.st[1])}</span></td><td>${c.value ? money(+c.value, c.currency || 'INR') : '—'}</td><td>${c.link ? `<a href="${esc(c.link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Open ↗</a>` : '—'}</td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">No contracts yet. Add client agreements, NDAs, vendor contracts and leases to see their renewal dates in one place.</p>'}`;
@@ -5398,7 +5401,7 @@ function renderLegal(){ if (!canD('legal') || !$('lgCt')) return; const S = lgSt
     <p class="hint" style="margin:10px 0 0">Filings show on Home under Needs attention from their reminder day until they are marked done.</p>`;
   if ($('lgSeed')) $('lgSeed').onclick = lgSeed; }
 const lgF = (id, label, html, wide) => `<div class="f${wide ? ' w' : ''}"><label for="${id}">${label}</label>${html}</div>`;
-function lgOpen(kind, id){ itEdit = null; const c = id ? (kind === 'ct' ? lgCtAll : lgCcAll)[id] || {} : {}; lgEdit = {kind, id}; const v = k => esc(c[k] ?? ''), sel = (k, opts, d) => `<select id="lg_${k}">${opts.map(o => { const [val, t] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(val)}"${(c[k] ?? d) === val ? ' selected' : ''}>${esc(t)}</option>`; }).join('')}</select>`;
+function lgOpen(kind, id){ itEdit = null; polEdit = null; const c = id ? (kind === 'ct' ? lgCtAll : lgCcAll)[id] || {} : {}; lgEdit = {kind, id}; const v = k => esc(c[k] ?? ''), sel = (k, opts, d) => `<select id="lg_${k}">${opts.map(o => { const [val, t] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(val)}"${(c[k] ?? d) === val ? ' selected' : ''}>${esc(t)}</option>`; }).join('')}</select>`;
   $('lgDlgT').textContent = (id ? 'Edit ' : 'Add ') + (kind === 'ct' ? 'contract' : 'filing or renewal'); $('lgDel').hidden = !id; $('lgErr').hidden = true;
   $('lgFields').innerHTML = kind === 'ct' ? lgF('lg_title', 'Contract name', `<input id="lg_title" value="${v('title')}" placeholder="e.g. SeekOut services agreement">`, true) + lgF('lg_party', 'With (client, vendor or person)', `<input id="lg_party" value="${v('party')}">`) + lgF('lg_type', 'Type', sel('type', LG_TYPES, 'Client agreement'))
       + lgF('lg_start', 'Start date', `<input type="date" id="lg_start" value="${v('start')}">`) + lgF('lg_end', 'End date <span class="hint">(empty = no end)</span>', `<input type="date" id="lg_end" value="${v('end')}">`)
@@ -5409,8 +5412,8 @@ function lgOpen(kind, id){ itEdit = null; const c = id ? (kind === 'ct' ? lgCtAl
       + lgF('lg_due', 'First / next due date', `<input type="date" id="lg_due" value="${v('due')}">`) + lgF('lg_remind', 'Remind (days before)', `<input type="number" min="0" id="lg_remind" value="${c.remind ?? 7}">`)
       + lgF('lg_owner', 'Who does it', `<input id="lg_owner" value="${v('owner')}" placeholder="e.g. Accountant / Christy">`) + lgF('lg_off', 'Status', sel('off', [['', 'Active'], ['1', 'Stopped']], '')) + lgF('lg_notes', 'Notes', `<textarea id="lg_notes" rows="2">${v('notes')}</textarea>`, true);
   const d = $('lgDlg'); try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } setTimeout(() => $('lg_title').focus(), 30); }
-$('lgX').onclick = () => { $('lgDlg').close(); itEdit = null; };
-$('lgForm').addEventListener('submit', async e => { e.preventDefault(); if (itEdit) { await itSaveForm(); return; } if (!canD('legal') || !lgEdit) return; const g = k => { const el = $('lg_' + k); return el ? el.value.trim() : ''; }, err = $('lgErr'), fail = t => { err.textContent = t; err.hidden = false; };
+$('lgX').onclick = () => { $('lgDlg').close(); itEdit = null; polEdit = null; };
+$('lgForm').addEventListener('submit', async e => { e.preventDefault(); if (polEdit) { await polSaveForm(); return; } if (itEdit) { await itSaveForm(); return; } if (!canD('legal') || !lgEdit) return; const g = k => { const el = $('lg_' + k); return el ? el.value.trim() : ''; }, err = $('lgErr'), fail = t => { err.textContent = t; err.hidden = false; };
   if (!g('title')) return fail('Enter a name.'); const {kind, id} = lgEdit, cur = id ? (kind === 'ct' ? lgCtAll : lgCcAll)[id] || {} : {};
   let doc; if (kind === 'ct') { if (g('start') && g('end') && g('end') < g('start')) return fail('The end date is before the start date.'); const lk = g('link'); if (lk && !/^https?:\/\//i.test(lk)) return fail('The document link must start with https://');
     doc = {...cur, title: g('title').slice(0, 160), party: g('party').slice(0, 120), type: g('type'), start: g('start'), end: g('end'), notice: +g('notice') || 0, autoRenew: g('autoRenew') === '1', value: +g('value') || 0, status: g('status'), link: lk.slice(0, 500), notes: g('notes').slice(0, 1000)}; }
@@ -5418,7 +5421,8 @@ $('lgForm').addEventListener('submit', async e => { e.preventDefault(); if (itEd
   doc.updatedAt = new Date().toISOString(); doc.by = me ? me.name : 'Admin'; $('lgSave').disabled = true;
   try { const col = kind === 'ct' ? 'legalContracts' : 'legalCompliance'; if (id) await db.doc(col + '/' + id).set(doc); else await db.collection(col).add(doc); $('lgDlg').close(); toast('Saved'); }
   catch (x) { fail('It couldn\'t be saved (' + ((x && x.code) || 'error') + ').'); } finally { $('lgSave').disabled = false; } });
-$('lgDel').onclick = async () => { if (itEdit && itEdit.id) { if (!confirm('Delete this ' + (itEdit.kind === 'eq' ? 'equipment' : 'software') + '?')) return; try { await db.doc((itEdit.kind === 'eq' ? 'itAssets/' : 'itLicences/') + itEdit.id).delete(); $('lgDlg').close(); itEdit = null; toast('Deleted'); } catch (x) { toast('It couldn\'t be deleted.'); } return; }
+$('lgDel').onclick = async () => { if (polEdit && polEdit.id) { if (!confirm('Delete this policy?')) return; try { await db.doc('legalPolicies/' + polEdit.id).delete(); $('lgDlg').close(); polEdit = null; toast('Deleted'); } catch (x) { toast('It couldn\'t be deleted.'); } return; }
+  if (itEdit && itEdit.id) { if (!confirm('Delete this ' + (itEdit.kind === 'eq' ? 'equipment' : 'software') + '?')) return; try { await db.doc((itEdit.kind === 'eq' ? 'itAssets/' : 'itLicences/') + itEdit.id).delete(); $('lgDlg').close(); itEdit = null; toast('Deleted'); } catch (x) { toast('It couldn\'t be deleted.'); } return; }
   if (!lgEdit || !lgEdit.id || !confirm('Delete this ' + (lgEdit.kind === 'ct' ? 'contract' : 'filing') + '?')) return; try { await db.doc((lgEdit.kind === 'ct' ? 'legalContracts/' : 'legalCompliance/') + lgEdit.id).delete(); $('lgDlg').close(); toast('Deleted'); } catch (x) { toast('It couldn\'t be deleted.'); } };
 document.addEventListener('click', async e => { const t = e.target.closest('[data-lgt]'); if (t) { lgTab = t.dataset.lgt; renderLegal(); return; }
   const n = e.target.closest('[data-lgnew]'); if (n) { lgOpen(n.dataset.lgnew); return; } const ed = e.target.closest('[data-lgedit]'); if (ed) { const [k, id] = ed.dataset.lgedit.split(':'); lgOpen(k, id); return; }
@@ -5434,6 +5438,35 @@ async function lgSeed(){ if (!canD('legal') || !confirm('Add the common Indian f
     ['Advance tax instalment', 'Income tax', 'quarterly', ['06-15', '09-15', '12-15', '03-15'].map(md => { let d = y + '-' + md; if (d < todayStr()) d = (y + 1) + '-' + md; return d; }).sort()[0]], ['Income tax return (company)', 'Income tax', 'yearly', nextYear(10, 31)],
     ['ROC annual filing: AOC-4 (financial statements)', 'ROC / MCA', 'yearly', nextYear(10, 30)], ['ROC annual filing: MGT-7 (annual return)', 'ROC / MCA', 'yearly', nextYear(11, 29)], ['GSTR-9 (GST annual return)', 'GST', 'yearly', nextYear(12, 31)]];
   try { for (const [title, category, repeat, due] of L) await db.collection('legalCompliance').add({title, category, repeat, due, remind: repeat === 'monthly' ? 5 : 14, owner: '', notes: 'Standard date: check with your accountant.', done: {}, updatedAt: new Date().toISOString(), by: me ? me.name : 'Admin'}); toast(L.length + ' filings added'); } catch (x) { toast('They couldn\'t be added (' + ((x && x.code) || 'error') + ').'); } }
+// ----- company policies: Legal publishes them, every employee reads and accepts the current version (legalPolicies, policyAck/<email>) -----
+let polAll = {}, polAckMine = null, polAckAll = {};
+const polVer = P => P.version || String(P.updatedAt || '').slice(0, 10);
+const polAccepted = (rec, id, P) => !!(rec && rec.pols && rec.pols[id] && rec.pols[id].v === polVer(P));
+function startPolicies(){ if (!me || !db || window.__polOn) return; window.__polOn = 1;
+  watch('polAll', db.collection('legalPolicies'), s => { polAll = {}; s.docs.forEach(d => polAll[d.id] = d.data()); renderPolHome(); try { renderPolAdmin(); renderHub(); } catch (e) {} }, true);
+  watch('polAckMine', db.doc('policyAck/' + me.key), s => { polAckMine = s.exists ? s.data() : null; renderPolHome(); }, true);
+  if (canD('legal')) watch('polAckAll', db.collection('policyAck'), s => { polAckAll = {}; s.docs.forEach(d => polAckAll[d.id] = d.data()); try { renderPolAdmin(); renderHub(); } catch (e) {} }, true); }
+function renderPolHome(){ const box = $('hmPol'); if (!box) return; const due = Object.entries(polAll).filter(([id, P]) => P.active !== false && !polAccepted(polAckMine, id, P));
+  box.hidden = !me || isAdmin || !due.length; if (box.hidden) return;
+  box.innerHTML = `<h3 style="margin:0 0 8px">📜 Company policies to read and accept <span class="pill warn">${due.length}</span></h3><div class="timeline">${due.map(([id, P]) => `<div class="ev"><div class="d">📜</div><div><b>${esc(P.title)}</b><span>${esc(P.summary || '')}${P.link ? ` · <a href="${esc(P.link)}" target="_blank" rel="noopener">Read the policy ↗</a>` : ''} · version ${esc(polVer(P))}</span></div><div class="acts"><button class="mini ack-btn" type="button" data-polack="${esc(id)}">I have read and accept</button></div></div>`).join('')}</div>`; }
+function renderPolAdmin(){ const box = $('lgPol'); if (!box || !canD('legal')) return; const ppl = people().filter(p => p.access !== 'admin'), P = Object.entries(polAll).sort((a, b) => String(a[1].title).localeCompare(String(b[1].title)));
+  box.innerHTML = `<div class="vhead" style="margin:0 0 10px;align-items:center"><h3 style="margin:0">Company policies</h3><button class="btn btn-gem" type="button" id="polNew">+ Add policy</button></div>
+    <p class="hint" style="margin:0 0 10px">Employees see active policies on their Home page and accept each one. Change the version date when a policy is updated: everyone is asked to accept it again.</p>
+    ${P.length ? P.map(([id, x]) => { const ok = ppl.filter(p => polAccepted(polAckAll[p.key], id, x)), wait = ppl.filter(p => !polAccepted(polAckAll[p.key], id, x)); return `<div class="hr-rv"><div><b>${esc(x.title)}</b> · version ${esc(polVer(x))} ${x.active === false ? '<span class="pill">Not active</span>' : `<span class="pill ${wait.length ? 'warn' : 'ok'}">${ok.length}/${ppl.length} accepted</span>`}${x.link ? ` · <a href="${esc(x.link)}" target="_blank" rel="noopener">Open ↗</a>` : ''} <button class="mini" type="button" data-poledit="${esc(id)}">Edit</button></div>${x.summary ? `<div class="hint">${esc(x.summary)}</div>` : ''}${x.active !== false && wait.length ? `<div class="hint"><b>Waiting:</b> ${wait.map(p => esc(p.name)).join(', ')}</div>` : ''}</div>`; }).join('') : '<p class="empty">No policies yet. Add your leave policy, code of conduct, IT and data-protection policy, POSH policy and so on.</p>'}`;
+  $('polNew').onclick = () => polOpen(); box.querySelectorAll('[data-poledit]').forEach(b => b.onclick = () => polOpen(b.dataset.poledit)); }
+let polEdit = null;
+function polOpen(id){ const c = id ? polAll[id] || {} : {}; polEdit = {id}; itEdit = null; lgEdit = null; const v = k => esc(c[k] ?? '');
+  $('lgDlgT').textContent = id ? 'Edit policy' : 'Add policy'; $('lgDel').hidden = !id; $('lgErr').hidden = true;
+  $('lgFields').innerHTML = lgF('po_title', 'Policy', `<input id="po_title" value="${v('title')}" placeholder="e.g. Leave policy">`, true) + lgF('po_summary', 'Short summary', `<textarea id="po_summary" rows="2">${v('summary')}</textarea>`, true)
+    + lgF('po_link', 'Link to the full policy <span class="hint">(Google Drive, OneDrive…)</span>', `<input id="po_link" value="${v('link')}" placeholder="https://drive.google.com/…">`, true)
+    + lgF('po_version', 'Version date <span class="hint">(change it to ask everyone again)</span>', `<input type="date" id="po_version" value="${v('version') || todayStr()}">`) + lgF('po_active', 'Status', `<select id="po_active"><option value="1"${c.active !== false ? ' selected' : ''}>Active: employees must accept</option><option value="0"${c.active === false ? ' selected' : ''}>Not active</option></select>`);
+  const d = $('lgDlg'); try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } }
+async function polSaveForm(){ const g = k => $('po_' + k).value.trim(), err = $('lgErr'), fail = t => { err.textContent = t; err.hidden = false; }; if (!g('title')) return fail('Enter the policy name.'); if (g('link') && !/^https?:\/\//i.test(g('link'))) return fail('The link must start with https://');
+  const {id} = polEdit, doc = {...(id ? polAll[id] : {}), title: g('title').slice(0, 120), summary: g('summary').slice(0, 600), link: g('link').slice(0, 500), version: g('version') || todayStr(), active: g('active') === '1', updatedAt: new Date().toISOString(), by: me ? me.name : 'Admin'};
+  $('lgSave').disabled = true; try { if (id) await db.doc('legalPolicies/' + id).set(doc); else await db.collection('legalPolicies').add(doc); $('lgDlg').close(); polEdit = null; toast('Policy saved'); } catch (x) { fail('It couldn\'t be saved (' + ((x && x.code) || 'error') + ').'); } finally { $('lgSave').disabled = false; } }
+document.addEventListener('click', async e => { const b = e.target.closest('[data-polack]'); if (!b || !me) return; const P = polAll[b.dataset.polack]; if (!P) return; b.disabled = true;
+  const pols = {...((polAckMine && polAckMine.pols) || {}), [b.dataset.polack]: {v: polVer(P), at: new Date().toISOString()}};
+  try { await db.doc('policyAck/' + me.key).set({email: me.email, name: me.name, pols}); polAckMine = {email: me.email, name: me.name, pols}; renderPolHome(); toast('Policy accepted'); } catch (x) { b.disabled = false; toast('That couldn\'t be saved. Try again.'); } });
 // ----- Admin hub: what needs a decision, and each department at a glance -----
 function hubData(){ const today = todayStr(), m = monthKey(new Date()), att = [], ppl = people();
   const add = (sev, n, text, dep, view) => { if (n) att.push({sev, n, text, dep, view}); };
@@ -5463,6 +5496,8 @@ function hubData(){ const today = todayStr(), m = monthKey(new Date()), att = []
       off = hs.filter(x => x.s.offOn && x.s.off < x.s.offT && x.s.lastDay && daysTo(x.s.lastDay) <= 7).length, ex = hs.reduce((a, x) => a + x.s.exp.length, 0);
     add('warn', on, 'new joiner' + (on === 1 ? '' : 's') + ' with onboarding not finished', 'HR', 'hr'); add('warn', pd, 'probation' + (pd === 1 ? '' : 's') + ' ending: review and confirm', 'HR', 'hr'); add('info', rv, 'performance review' + (rv === 1 ? '' : 's') + ' due', 'HR', 'hr');
     add('bad', off, (off === 1 ? 'person leaving' : 'people leaving') + ' with offboarding not finished', 'HR', 'hr'); add('warn', ex, 'employee document' + (ex === 1 ? '' : 's') + ' expiring', 'HR', 'hr'); }
+  // policies employees still have to accept
+  { const ppl2 = ppl.filter(p => p.access !== 'admin'); let n = 0; Object.entries(polAll).forEach(([id, P]) => { if (P.active === false) return; if (ppl2.some(p => !polAccepted(polAckAll[p.key], id, P))) n++; }); add('info', n, 'polic' + (n === 1 ? 'y' : 'ies') + ' not yet accepted by everyone', 'Legal', 'legal'); }
   // IT & Assets
   { const I = itStats(); add('warn', I.renew, 'software licence' + (I.renew === 1 ? '' : 's') + ' renewing soon', 'IT', 'it'); add('info', I.warr, 'warrant' + (I.warr === 1 ? 'y' : 'ies') + ' ending', 'IT', 'it'); add('bad', I.leaving, (I.leaving === 1 ? 'person leaving still has' : 'people leaving still have') + ' company equipment', 'IT', 'it'); }
   // Legal
