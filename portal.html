@@ -426,7 +426,7 @@ tbody tr:hover{background:var(--surface-2)}
 #cHeat,#cHeatScale{display:none!important}
 .mcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.mc-h{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);text-align:center;padding:4px 0}
 .mc-c{position:relative;min-height:84px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:8px;display:grid;align-content:start;gap:2px;text-align:left;font:inherit;color:var(--ink);overflow:hidden}
-.mc-c.blank{border:0;background:none}.mc-c.wkot{background:#f3ecff;border-color:#b79ce8}.mc-c.wkot b{color:#5b2fb0}.mc-c .wko{display:block;font:700 10.5px var(--body);color:#5b2fb0;text-transform:uppercase;letter-spacing:.03em}.wk-banner{margin:8px 0 4px;padding:10px 12px;border-radius:12px;background:#f3ecff;border:1px solid #b79ce8;color:#3d1d80;font-size:13.5px}.wk-banner b{color:#5b2fb0}.wk-banner .wk-btn{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;width:auto;height:auto;padding:7px 14px;border-radius:999px;background:#5b2fb0;color:#fff;font:600 13px var(--body);cursor:pointer;white-space:normal}.wk-banner .wk-btn:hover{background:#4a2393}.wk-banner .wk-btn:focus-visible{outline:2px solid #5b2fb0;outline-offset:2px}.clock-card.wk{box-shadow:inset 0 0 0 2px #b79ce8}.clock-card.wk #cRingVal{stroke:#7c4dd6}.wk-ot{color:#5b2fb0;font-weight:600}.tile.wk-tile{background:#f3ecff;border-color:#b79ce8}.tile.wk-tile b{color:#5b2fb0}.sess.wk b{color:#5b2fb0}.mc-c.wkend{background:var(--surface-2)}.mc-c.fut{opacity:.45}.mc-c .d{font:700 13px var(--mono);color:var(--ink-soft)}
+.mc-c.blank{border:0;background:none}.mc-c.wkot{background:#f3ecff;border-color:#b79ce8}.mc-c.wkpend{background:#fde8e8!important;border-color:#f0a5a5!important}.mc-c.wkpend b{color:#a33}.mc-c.wkno{background:#f6f0f0!important;border-color:#d9c3c3!important;opacity:.75}.mc-c small.wko{display:block;font-weight:600}.mc-c.wkpend small.wko{color:#b42323}.wk-pend-t{display:block;color:#b42323;font-size:12px;font-weight:600;margin-top:2px}.mc-c.wkot b{color:#5b2fb0}.mc-c .wko{display:block;font:700 10.5px var(--body);color:#5b2fb0;text-transform:uppercase;letter-spacing:.03em}.wk-banner{margin:8px 0 4px;padding:10px 12px;border-radius:12px;background:#f3ecff;border:1px solid #b79ce8;color:#3d1d80;font-size:13.5px}.wk-banner b{color:#5b2fb0}.wk-banner .wk-btn{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;width:auto;height:auto;padding:7px 14px;border-radius:999px;background:#5b2fb0;color:#fff;font:600 13px var(--body);cursor:pointer;white-space:normal}.wk-banner .wk-btn:hover{background:#4a2393}.wk-banner .wk-btn:focus-visible{outline:2px solid #5b2fb0;outline-offset:2px}.clock-card.wk{box-shadow:inset 0 0 0 2px #b79ce8}.clock-card.wk #cRingVal{stroke:#7c4dd6}.wk-ot{color:#5b2fb0;font-weight:600}.tile.wk-tile{background:#f3ecff;border-color:#b79ce8}.tile.wk-tile b{color:#5b2fb0}.sess.wk b{color:#5b2fb0}.mc-c.wkend{background:var(--surface-2)}.mc-c.fut{opacity:.45}.mc-c .d{font:700 13px var(--mono);color:var(--ink-soft)}
 .mc-c b{font:800 17px var(--display);margin-top:4px}.mc-c small{font-size:11px;color:var(--ink-soft)}.mc-c small.lv{color:var(--warn);font-weight:600}
 .mc-c.has{cursor:pointer;background:color-mix(in srgb,var(--gem) 10%,var(--surface));border-color:color-mix(in srgb,var(--gem) 40%,var(--line));transition:transform .15s,box-shadow .15s}.mc-c.has:hover{transform:translateY(-2px);box-shadow:0 10px 20px -12px rgba(0,0,0,.3)}
 .mc-c.full{background:color-mix(in srgb,var(--gem) 22%,var(--surface))}.mc-c.today{outline:2px solid var(--gem);outline-offset:-2px}.mc-c.today .d{color:var(--gem-ink)}
@@ -3038,7 +3038,7 @@ function renderProfile(){
   $('rqForm').hidden = false;
   const since = me.createdAt ? new Date(me.createdAt).toLocaleDateString(undefined, {day: 'numeric', month: 'long', year: 'numeric'}) : '—';
   const F = [['Role', me.role || '—'], ['Project', me.project || '—'], ['Location', me.location || '—'], ['Skills', me.skills || '—'], ['Status', me.status || 'Active'], ['Portal access', me.access === 'admin' ? 'Admin' : 'Contributor'], ['Time clock', selfClock() ? 'Yes, hours tracked' : 'Not used'], ['Member since', since]];
-  if (selfClock()) { const days = (myAtt && myAtt.days) || {}, st = stats(days, monthDays(days, monthKey(new Date()))); F.push(['Hours this month', fmtH(st.ms)]); }
+  if (selfClock()) { const days = (myAtt && myAtt.days) || {}, st = stats(days, monthDays(days, monthKey(new Date())), me); F.push(['Hours this month', fmtH(st.ms)]); }
   card.innerHTML = `${epPhoto(me, empInfoMine, !isLocked(me.key))}<div><h2>${esc(me.name)}</h2><div class="em">${esc(me.email)}</div>${me.designation ? `<div class="hint">${esc(me.designation)}${me.department ? ' · ' + esc(me.department) : ''}</div>` : ''}</div>
     <dl class="prof-grid">${F.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
   { const ctx = {key: me.key, acct: acctOf(me.key) || me, info: empInfoMine || {}, docs: empDocsMine || {}, pay: payMine, admin: false, req: profReqMine}, el = $('epMine');
@@ -3269,14 +3269,14 @@ function renderHours(){
   const now = new Date(), m = monthKey(now), wk = weekKeys(), t = todayStr();
   const hideHours = !!me && !selfClock() && !isAdmin; document.querySelector('.hours-tiles').hidden = hideHours;
   if (selfClock()) {
-    const days = (myAtt && myAtt.days) || {}, open = openSession(days), ms = stats(days, monthDays(days, m));
+    const days = (myAtt && myAtt.days) || {}, open = openSession(days), ms = stats(days, monthDays(days, m), me);
     $('hTodayL').textContent = 'My hours today'; $('hWeekL').textContent = 'My hours this week'; $('hMonthL').textContent = 'My hours this month';
-    $('hToday').textContent = fmtH(sessMs(days[t])); $('hWeek').textContent = fmtH(stats(days, wk).ms); $('hMonth').textContent = fmtH(ms.ms);
-    { const wkMs = monthDays(days, m).filter(isWkend).reduce((a, k) => a + sessMs(days[k]), 0); $('hMonthSub').innerHTML = ms.worked + ' day' + (ms.worked === 1 ? '' : 's') + ' worked · ' + ms.sessions + ' session' + (ms.sessions === 1 ? '' : 's') + (wkMs ? ` · <span class="wk-ot">${fmtH(wkMs)} weekend hours (paid as overtime once approved)</span>` : ''); }
+    $('hToday').textContent = fmtH(sessMs(days[t])); $('hWeek').textContent = fmtH(stats(days, wk, me).ms); $('hMonth').textContent = fmtH(ms.ms);
+    $('hMonthSub').innerHTML = ms.worked + ' day' + (ms.worked === 1 ? '' : 's') + ' worked · ' + ms.sessions + ' session' + (ms.sessions === 1 ? '' : 's') + (ms.pend >= 60000 ? ` · <span class="wk-pend-t">${fmtH(ms.pend)} weekend hours pending approval</span>` : '');
     $('hTodayL').textContent = isWkend(t) ? 'My overtime today (weekend)' : 'My hours today'; document.querySelector('.hours-tiles .tile').classList.toggle('wk-tile', isWkend(t));
     $('hStatusL').textContent = 'My Workday'; $('hStatus').textContent = open ? 'In since ' + fmtT(open.in) : (days[t] || []).length ? 'Clocked out' : 'Not clocked in';
   } else {
-    const sum = keysFn => teamAtt.reduce((a, r) => a + stats(r.days || {}, keysFn(r.days || {})).ms, 0);
+    const sum = keysFn => teamAtt.reduce((a, r) => a + stats(r.days || {}, keysFn(r.days || {}), accounts.find(x => String(x.email || '').toLowerCase() === String(r.email || '').toLowerCase())).ms, 0);
     $('hTodayL').textContent = 'Team hours today'; $('hWeekL').textContent = 'Team hours this week'; $('hMonthL').textContent = 'Team hours this month';
     $('hToday').textContent = fmtH(sum(() => [t])); $('hWeek').textContent = fmtH(sum(() => wk)); $('hMonth').textContent = fmtH(sum(d => monthDays(d, m)));
     $('hMonthSub').textContent = 'All employees, ' + now.toLocaleDateString(undefined, {month: 'long'});
@@ -3454,9 +3454,17 @@ const isWkend = k => [0, 6].includes(new Date(k + 'T00:00').getDay());
 const otApprOf = p => me && p.key === me.key && !isAdmin ? otApprMine : (otApprAll[p.key] || (me && p.key === me.key ? otApprMine : null));
 // a weekend day's decision: {status: 'approved' | 'rejected', hours, by, at} in otApprovals/<email>.wk[YYYY-MM-DD]
 const wkDec = (p, k) => { const a = otApprOf(p); return (a && a.wk && a.wk[k]) || null; };
+// a weekend day of an employee: 'ok' = approved (before or after the work, or a work shift on the Schedule) and counted like any day,
+// 'pend' = worked without approval yet (logged, shown in light red, not counted until approved), 'no' = not approved; null = not a weekend day or no approval needed
+function wkSchedOn(p, k){ if (!week || !week.key || k < week.key) return false; const d = new Date(k + 'T00:00'), e = new Date(week.key + 'T00:00'); if ((d - e) / 864e5 > 6) return false; return isWorkCell(cellOf(p.email, (d.getDay() + 6) % 7)); }
+function wkSt(p, k){ if (!p || !isWkend(k) || p.access === 'admin' || p.clock === false) return null;
+  const d = wkDec(p, k); if (d) return d.status === 'approved' ? 'ok' : 'no';
+  const q = wkPreDec(p.key, k); if (q) return q.status === 'approved' ? 'ok' : 'no';
+  return wkSchedOn(p, k) ? 'ok' : 'pend'; }
+const wkCounts = (p, k) => { const v = wkSt(p, k); return !v || v === 'ok'; };
 // only admin-approved weekend hours are paid (never more than was actually worked)
 function wkendOtIn(p, m){ const days = payDays(p), out = []; let pend = 0; monthDays(days, m).forEach(k => { if (!isWkend(k)) return; const v = sessMs(days[k]) / 3600000; if (!(v > 0)) return; const d = wkDec(p, k);
-    if (d && d.status === 'approved') out.push([k, Math.min(v, +d.hours || 0)]); else if (!d) pend += v; }); out.sort((a, b) => a[0].localeCompare(b[0])); return {hours: out.reduce((x, d) => x + d[1], 0), days: out, pending: pend}; }
+    if (d && d.status === 'approved') out.push([k, Math.min(v, +d.hours || 0)]); else if (!d) { const w = wkSt(p, k); if (w === 'ok') out.push([k, v]); else if (w === 'pend') pend += v; } }); out.sort((a, b) => a[0].localeCompare(b[0])); return {hours: out.reduce((x, d) => x + d[1], 0), days: out, pending: pend}; }
 function otApprovedIn(p, m){ const appr = me && p.key === me.key && !isAdmin ? otApprMine : (otApprAll[p.key] || (me && p.key === me.key ? otApprMine : null)), days = [];
   Object.entries((appr && appr.days) || {}).forEach(([d, a]) => { if (d.slice(0, 7) === m && !isWkend(d) && a && a.status === 'approved' && +a.hours > 0) days.push([d, +a.hours]); });
   days.sort((a, b) => a[0].localeCompare(b[0])); return {hours: days.reduce((x, d) => x + d[1], 0), days}; }
@@ -5896,7 +5904,7 @@ function attBlock(){
 }
 const monthKey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1);
 const weekKeys = () => [...Array(7)].map((_, i) => { const d = monday(0); d.setDate(d.getDate() + i); return ymd(d); });
-function stats(days, keys){ let ms = 0, sessions = 0, worked = 0; keys.forEach(k => { const l = days[k] || []; if (l.length || l.carryIn) { worked++; sessions += l.length; ms += sessMs(l); } }); return {ms, sessions, worked}; }
+function stats(days, keys, p){ let ms = 0, sessions = 0, worked = 0, pend = 0, no = 0; keys.forEach(k => { const l = days[k] || []; if (!(l.length || l.carryIn)) return; const w = p ? wkSt(p, k) : null; if (w === 'pend') { pend += sessMs(l); return; } if (w === 'no') { no += sessMs(l); return; } worked++; sessions += l.length; ms += sessMs(l); }); return {ms, sessions, worked, pend, no}; }
 const monthDays = (days, m) => Object.keys(days || {}).filter(k => k.startsWith(m)).sort();
 const timesOf = l => l.map(x => fmtT(x.in) + '–' + (x.out ? fmtT(x.out) : 'now') + (x.ot ? ' (overtime)' : x.auto ? ' (auto)' : '') + (x.edit && !x.ot ? ' (edited)' : '')).join(', ');
 function renderClock(){
@@ -5922,17 +5930,17 @@ function renderClock(){
   renderMyMonth();
 }
 function renderMyMonth(){
-  const days = (myAtt && myAtt.days) || {}, m = $('myMonth').value || monthKey(new Date()), keys = monthDays(days, m), st = stats(days, keys);
-  $('mmHours').textContent = fmtH(st.ms); $('mmDays').textContent = st.worked; $('mmSess').textContent = st.sessions; $('mmAvg').textContent = fmtH(st.worked ? st.ms / st.worked : 0);
+  const days = (myAtt && myAtt.days) || {}, m = $('myMonth').value || monthKey(new Date()), keys = monthDays(days, m), st = stats(days, keys, me);
+  $('mmHours').innerHTML = fmtH(st.ms) + (st.pend >= 60000 ? `<small class="wk-pend-t">+ ${fmtH(st.pend)} weekend hours pending approval</small>` : ''); $('mmDays').textContent = st.worked; $('mmSess').textContent = st.sessions; $('mmAvg').textContent = fmtH(st.worked ? st.ms / st.worked : 0);
   const cal = $('myCal'); if (!cal) return;
   if (!me) { cal.innerHTML = '<p class="empty">Sign in with an employee account to see your hours.</p>'; return; }
   const [Y, M] = m.split('-').map(Number), n = new Date(Y, M, 0).getDate(), lead = (new Date(Y, M - 1, 1).getDay() + 6) % 7, today = todayStr();
   const lv = k => decisions.some(d => d.email === me.email && d.status === 'Approved' && d.from <= k && d.to >= k);
   let html = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => `<div class="mc-h">${d}</div>`).join('') + '<div class="mc-c blank"></div>'.repeat(lead);
   for (let i = 1; i <= n; i++) { const k = m + '-' + pad(i), l = days[k] || [], ms = sessMs(l), open = l.length && !l[l.length - 1].out, fut = k > today, wkend = [0, 6].includes(new Date(k + 'T00:00').getDay()), onLv = lv(k), hs = holidays.filter(h => h.date === k), hl = hs.length ? `<small class="hol" title="${esc(hs.map(h => h.name + (h.tba ? ' (date TBA)' : '')).join(', '))}">🎉 ${esc(hs.map(h => h.name + (h.tba ? '*' : '')).join(', '))}</small>` : '';
-    const cls = ['mc-c', l.length || l.carryIn ? 'has' : '', k === today ? 'today' : '', fut ? 'fut' : '', wkend ? 'wkend' : '', wkend && ms > 0 ? 'wkot' : '', hs.length ? 'hol' : '', ms >= DAY_MAX ? 'full' : ''].filter(Boolean).join(' ');
+    const cls = ['mc-c', l.length || l.carryIn ? 'has' : '', k === today ? 'today' : '', fut ? 'fut' : '', wkend ? 'wkend' : '', wkend && ms > 0 ? ({ok: 'wkot', pend: 'wkpend', no: 'wkno'}[wkSt(me, k)] || 'wkot') : '', hs.length ? 'hol' : '', ms >= DAY_MAX ? 'full' : ''].filter(Boolean).join(' ');
     const cin = (l && l.carryIn) || 0, cout = (l && l.carryOutOk) || 0;
-    html += `<button type="button" class="${cls}" data-day="${k}" ${l.length || cin ? '' : 'aria-disabled="true"'} style="--p:${Math.min(100, ms / DAY_MAX * 100)}%"><span class="d">${i}</span>${hl}${wkend && ms > 0 ? (d => `<small class="wko">${!d ? 'Overtime · waiting' : d.status === 'approved' ? 'Overtime ✓' : 'Not approved'}</small>`)(me && wkDec(me, k)) : ''}${l.length || cin ? `<b>${fmtH(ms)}</b><small>${l.length ? l.length + ' session' + (l.length === 1 ? '' : 's') : 'no sessions'}${open ? ' · now' : ''}</small>${cin ? `<small class="cin">+${fmtH(cin)} carried in</small>` : ''}${cout ? `<small class="cout">${fmtH(cout)} carried out</small>` : ''}<i class="bar"></i>` : onLv ? '<small class="lv">On leave</small>' : fut || hs.length ? '' : '<small>—</small>'}</button>`; }
+    html += `<button type="button" class="${cls}" data-day="${k}" ${l.length || cin ? '' : 'aria-disabled="true"'} style="--p:${Math.min(100, ms / DAY_MAX * 100)}%"><span class="d">${i}</span>${hl}${wkend && ms > 0 ? (v => v ? `<small class="wko">${v === 'ok' ? 'Weekend ✓ approved' : v === 'pend' ? '⏳ Pending approval' : '✗ Not approved'}</small>` : '')(wkSt(me, k)) : ''}${l.length || cin ? `<b>${fmtH(ms)}</b><small>${l.length ? l.length + ' session' + (l.length === 1 ? '' : 's') : 'no sessions'}${open ? ' · now' : ''}</small>${cin ? `<small class="cin">+${fmtH(cin)} carried in</small>` : ''}${cout ? `<small class="cout">${fmtH(cout)} carried out</small>` : ''}<i class="bar"></i>` : onLv ? '<small class="lv">On leave</small>' : fut || hs.length ? '' : '<small>—</small>'}</button>`; }
   cal.innerHTML = html;
   const fd = d => new Date(d + 'T00:00').toLocaleDateString(undefined, {weekday: 'short', day: 'numeric', month: 'short'}), its = myCarry().filter(x => x.from.startsWith(m) || x.to.startsWith(m)).sort((a, b) => String(b.at).localeCompare(String(a.at)));
   $('carryPanel').hidden = !its.length;
@@ -6079,13 +6087,18 @@ const wkPreDec = (key, k) => { const a = me && key === me.key && !isAdmin ? otAp
 const wkExempt = () => !me || me.access === 'admin';
 // a work shift on the Schedule for this weekend day counts as the admin's approval
 const wkSched = () => { if (!me || !weekLoadedToday()) return false; return isWorkCell(cellOf(me.email, (new Date().getDay() + 6) % 7)); };
-function wkGate(){ const k = todayStr(); if (wkExempt() || !isWkend(k) || wkSched()) return ''; const d = wkPreDec(me.key, k); if (d && d.status === 'approved') return '';
-  return d && d.status === 'rejected' ? 'Weekend work today was not approved by your admin / manager.' : wkPreReq(k) ? 'Your weekend work request is waiting for approval. You can clock in once your admin / manager approves it.' : 'Please take approval from your admin / manager for weekend work before you clock in.'; }
+function wkGate(){ const k = todayStr(); if (wkExempt() || !isWkend(k) || wkSched()) return ''; const d = wkPreDec(me.key, k);
+  return d && d.status === 'rejected' ? 'Weekend work today was not approved by your admin / manager.' : ''; }
+// clocking in on a weekend day with no approval and no request: send the request for today at once, so the admin sees it
+async function wkSameDayReq(){ const k = todayStr(); if (wkExempt() || !isWkend(k) || wkSched() || wkPreDec(me.key, k) || wkPreReq(k)) return;
+  try { const wkPre = {...((otReqMine && otReqMine.wkPre) || {})}; wkPre[k] = {reason: 'Clocked in on the day without prior approval', at: new Date().toISOString(), sameDay: true}; Object.keys(wkPre).sort().slice(0, -20).forEach(x => delete wkPre[x]);
+    const doc = {...(otReqMine || {}), email: me.email, name: me.name, days: (otReqMine && otReqMine.days) || {}, wkPre}; await db.doc('otRequests/' + me.key).set(doc); otReqMine = doc; renderClock(); } catch (e) { console.warn(e); } }
 const fdWk = k => new Date(k + 'T00:00').toLocaleDateString(undefined, {weekday: 'long', day: 'numeric', month: 'short'});
 function wkBannerHtml(cd){ const sch = cd === todayStr() && wkSched(), pre = wkExempt() || sch ? {status: 'approved'} : wkPreDec(me.key, cd), dv = t => `<div style="margin-top:6px">${t}</div>`;
-  if (!pre || pre.status !== 'approved') return `🟣 <b>Weekend.</b> Please take approval from your admin / manager for weekend work.` + (pre && pre.status === 'rejected' ? dv('✗ Weekend work today was not approved.') : wkPreReq(cd) ? dv('⏳ Request sent. You can clock in once it is approved.') : dv('<button class="wk-btn" type="button" id="wkPreNow">Request approval to work today</button>'));
+  if (pre && pre.status === 'rejected') return `🔴 <b>Weekend.</b> Weekend work today was not approved by your admin / manager.`;
+  if (!pre || pre.status !== 'approved') return `🔴 <b>Weekend · no prior approval.</b> Please take approval from your admin / manager for weekend work. You can still clock in: your hours are logged and show as <b>pending approval</b> until it is approved.` + (wkPreReq(cd) ? dv('⏳ Request sent, waiting for approval.') : dv('<button class="wk-btn" type="button" id="wkPreNow">Request approval to work today</button>'));
   const s = wkDayState(), dec = me && wkDec(me, s.k);
-  return `🟣 <b>${sch ? 'Weekend work scheduled.' : 'Weekend work approved.'}</b> Your hours today count as overtime once your admin / manager approves them after you clock out.` + (dec ? dv(dec.status === 'approved' ? `✓ Hours approved: <b>${fmtH(dec.hours * 3600000)}</b> as overtime` : '✗ Hours not approved') : !s.done ? (s.ms ? dv('When you clock out for the day, you\'ll be asked to send your hours for approval.') : '') : wkNeedsSend(s) ? dv(`<button class="wk-btn" type="button" id="wkSendNow">Send ${fmtH(s.ms)} for overtime approval</button>`) : s.sent ? dv(`⏳ <b>${fmtH(s.sent.hours * 3600000)}</b> sent, waiting for approval`) : ''); }
+  return `🟣 <b>${sch ? 'Weekend work scheduled.' : 'Weekend work approved.'}</b> Your hours today are counted like a normal working day (paid as weekend overtime).` + '' ||  (dec ? dv(dec.status === 'approved' ? `✓ Hours approved: <b>${fmtH(dec.hours * 3600000)}</b> as overtime` : '✗ Hours not approved') : !s.done ? (s.ms ? dv('When you clock out for the day, you\'ll be asked to send your hours for approval.') : '') : wkNeedsSend(s) ? dv(`<button class="wk-btn" type="button" id="wkSendNow">Send ${fmtH(s.ms)} for overtime approval</button>`) : s.sent ? dv(`⏳ <b>${fmtH(s.sent.hours * 3600000)}</b> sent, waiting for approval`) : ''); }
 // upcoming weekend days the employee can ask for (today if it is a weekend day, else the coming Sat and Sun)
 function wkPreDays(){ const out = [], d = new Date(); for (let i = 0; i < 7 && out.length < 2; i++) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + i), k = ymd(x); if (isWkend(k)) out.push(k); else if (out.length) break; } return out; }
 function askWeekendPre(auto){ if (wkExempt()) return; const ds = wkPreDays().filter(k => !wkPreReq(k) && !wkPreDec(me.key, k)); if (auto && !ds.length) return; const all = wkPreDays();
@@ -6102,7 +6115,7 @@ $('wkPreBtn').onclick = () => askWeekendPre(false);
 // weekend work: asked only after the employee clocks out (not on a break); the admin sees it once sent, or once the day is over
 function wkDayState(){ const days = (myAtt && myAtt.days) || {}, k = curDayOf(days), l = days[k] || [], ms = sessMs(l), done = !!l.length && !openSession(days) && !onBreak(days);
   return {k, ms, done, wk: isWkend(k), sent: (otReqMine && otReqMine.wk && otReqMine.wk[k]) || null}; }
-const wkNeedsSend = s => s.wk && s.done && s.ms >= 60000 && !(s.sent && +s.sent.hours >= Math.round(s.ms / 36e3) / 100 - 0.01);
+const wkNeedsSend = s => false;   // the day's approval (before or after) covers the hours: no second request
 function askWeekend(){ const s = wkDayState(); if (!wkNeedsSend(s)) return;
   const day = new Date(s.k + 'T00:00').toLocaleDateString(undefined, {weekday: 'long', day: 'numeric', month: 'short'});
   $('wkDlgMsg').textContent = `You're done for ${day}. Send your Saturday / Sunday hours to your admin / manager. They count as overtime once approved.` + (s.sent ? ' You worked more after your last request, so this sends the new total.' : '');
@@ -6144,7 +6157,7 @@ function renderOt(){
 }
 function renderWkAdmin(){ const L = $('wkList'); if (!L) return; const today = todayStr(), since = ymd(new Date(Date.now() - 60 * 864e5)), pend = [], done = [];
   teamAtt.forEach(r => { const p = accounts.find(a => a.key === r.email || a.email === r.email) || {key: r.email, email: r.email, name: r.name}; if (p.clock === false) return;
-    Object.keys(r.days || {}).forEach(k => { if (k < since || k > today || !isWkend(k)) return; const l = r.days[k], h = sessMs(l) / 3600000; if (!(h > 0.01)) return; const open = l.length && !l[l.length - 1].out, d = (otApprAll[p.key] && otApprAll[p.key].wk || {})[k], rq = ((otReqAll.find(x => x.key === p.key) || {}).wk || {})[k]; if (k === today && !rq && !d) return;
+    Object.keys(r.days || {}).forEach(k => { if (k < since || k > today || !isWkend(k)) return; const l = r.days[k], h = sessMs(l) / 3600000; if (!(h > 0.01)) return; const open = l.length && !l[l.length - 1].out, d = (otApprAll[p.key] && otApprAll[p.key].wk || {})[k], rqa = otReqAll.find(x => x.key === p.key) || {}, rq = (rqa.wk || {})[k] || (rqa.wkPre || {})[k], pq = wkPreDec(p.key, k); if (pq && !d) return; if (k === today && !d) return;
       const it = {p, k, h: Math.round(h * 100) / 100, n: l.length, open, d, rq};
       if (!d || (d.status === 'approved' && it.h > (+d.hours || 0) + 0.05)) pend.push(it); else done.push(it); }); });
   const fd = k => new Date(k + 'T00:00'), row = (it, acts) => `<div class="ev"><div class="d">${fd(it.k).getDate()}<small>${fd(it.k).toLocaleDateString(undefined, {weekday: 'short'})}</small></div><div><b>${esc(it.p.name || it.p.email)} · ${fmtH(it.h * 3600000)} on ${fd(it.k).toLocaleDateString(undefined, {weekday: 'long', day: 'numeric', month: 'short'})}</b><span>${it.rq ? 'Sent by employee' + (it.rq.reason ? ': ' + esc(it.rq.reason) : '') : 'Not sent by employee (day is over)'} · ${it.n} session${it.n === 1 ? '' : 's'}${it.open ? ' · still clocked in' : ''} · ₹${Math.round(it.h * OT_RATE)} as overtime${it.d && it.d.status === 'approved' && it.h > (+it.d.hours || 0) + 0.05 ? ' · ' + fmtH(it.d.hours * 3600000) + ' approved earlier, more time added since' : ''}</span></div><div class="acts">${acts}</div></div>`;
@@ -6210,7 +6223,7 @@ async function punch(kind){
   else { const o = list[list.length - 1]; if (!o) return; if (o.out && o.brk) delete o.brk; else if (o.out) return; else o.out = now; }
   const keys = Object.keys(days).filter(x => (days[x] || []).length).sort().slice(-400), kept = {}; keys.forEach(x => kept[x] = days[x]);
   const btn = kind === 'in' ? $('clkIn') : kind === 'break' ? $('clkBrk') : $('clkOut'); btn.disabled = true;
-  try { await db.doc('timeclock/' + me.key).set({email: me.email, name: me.name, days: kept, ...(fresh && fresh.edits ? {edits: fresh.edits} : {}), updatedAt: now}); if (kind === 'in' && !(days[k] || []).slice(0, -1).length) setTimeout(() => { escAsk(); profInfo(); }, 300); if (kind === 'out' && window.__wlWarn) { toast('Clocked out. ' + window.__wlWarn, 8000); window.__wlWarn = ''; } else toast(kind === 'in' ? 'Clocked in at ' + fmtT(now) : kind === 'break' ? 'Break started. Your clock is paused.' : 'Clocked out. Have a great evening!'); if (kind === 'out') setTimeout(() => { if (extraUnsent() > 60000) askOvertime(false); else { askWeekend(); if (new Date().getDay() === 5 && wkDayState().done) askWeekendPre(true); } }, 400); }
+  try { await db.doc('timeclock/' + me.key).set({email: me.email, name: me.name, days: kept, ...(fresh && fresh.edits ? {edits: fresh.edits} : {}), updatedAt: now}); if (kind === 'in' && isWkend(k)) wkSameDayReq(); if (kind === 'in' && !(days[k] || []).slice(0, -1).length) setTimeout(() => { escAsk(); profInfo(); }, 300); if (kind === 'out' && window.__wlWarn) { toast('Clocked out. ' + window.__wlWarn, 8000); window.__wlWarn = ''; } else toast(kind === 'in' ? 'Clocked in at ' + fmtT(now) : kind === 'break' ? 'Break started. Your clock is paused.' : 'Clocked out. Have a great evening!'); if (kind === 'out') setTimeout(() => { if (extraUnsent() > 60000) askOvertime(false); else { askWeekend(); if (new Date().getDay() === 5 && wkDayState().done) askWeekendPre(true); } }, 400); }
   catch (x) { err.textContent = x && /permission/.test(x.code || '') ? 'Your time couldn\'t be saved: your account isn\'t allowed to use the time clock. Ask your admin to check your account in Admin.' : 'Your time couldn\'t be saved (' + ((x && x.code) || 'error') + '). Check your connection and try again.'; err.hidden = false; renderClock(); }
 }
 $('clkIn').onclick = () => punch('in'); $('clkOut').onclick = () => { if (wlRequired(me) || escMe()) openWorkLog(curDay(), true, () => punch('out')); else punch('out'); }; $('clkBrk').onclick = () => punch('break');
@@ -6317,7 +6330,7 @@ function attRows(){
 }
 function monthRows(){
   const m = $('attMonth').value || monthKey(new Date());
-  return clockPeople().map(p => { const rec = teamAtt.find(a => a.email === p.email), days = (rec && rec.days) || {}; return {p, ...stats(days, monthDays(days, m))}; });
+  return clockPeople().map(p => { const rec = teamAtt.find(a => a.email === p.email), days = (rec && rec.days) || {}; return {p, ...stats(days, monthDays(days, m), p)}; });
 }
 
 /* ---------- admin: one employee's month as a calendar (shade and bar show hours against 8h) ---------- */
@@ -6325,16 +6338,16 @@ let ecalKey = null;
 const attOf = p => teamAtt.find(a => String(a.email || '').toLowerCase() === String(p.email || '').toLowerCase());
 const wlOf = p => ((workAll[p.key] || Object.values(workAll).find(w => String(w.email || '').toLowerCase() === String(p.email || '').toLowerCase()) || {}).days) || {};
 const wlFiles = x => CHECKS.reduce((a, c) => a + (+(x || {})[c.k] || 0), 0);
-function renderEcal(){ const p = people().find(x => x.key === ecalKey); if (!p) return; const m = $('ecalMonth').value || monthKey(new Date()), rec = attOf(p), days = (rec && rec.days) || {}, st = stats(days, monthDays(days, m));
+function renderEcal(){ const p = people().find(x => x.key === ecalKey); if (!p) return; const m = $('ecalMonth').value || monthKey(new Date()), rec = attOf(p), days = (rec && rec.days) || {}, st = stats(days, monthDays(days, m), p);
   $('ecalWho').innerHTML = av(p.name) + `<div><b>${esc(p.name)}</b><div class="mono" style="font-size:12px;color:var(--ink-soft)">${esc(p.designation || p.role || p.email)}</div></div>`;
   $('ecalT').textContent = new Date(m + '-01T00:00').toLocaleDateString(undefined, {month: 'long', year: 'numeric'});
-  $('ecH').textContent = fmtH(st.ms); $('ecD').textContent = st.worked; $('ecS').textContent = st.sessions; $('ecA').textContent = fmtH(st.worked ? st.ms / st.worked : 0);
+  $('ecH').innerHTML = fmtH(st.ms) + (st.pend >= 60000 ? `<small class="wk-pend-t">+ ${fmtH(st.pend)} weekend hours pending approval</small>` : ''); $('ecD').textContent = st.worked; $('ecS').textContent = st.sessions; $('ecA').textContent = fmtH(st.worked ? st.ms / st.worked : 0);
   const [Y, M] = m.split('-').map(Number), n = new Date(Y, M, 0).getDate(), lead = (new Date(Y, M - 1, 1).getDay() + 6) % 7, today = todayStr();
   const wlAll = wlOf(p), wlx = {}; Object.keys(wlAll).forEach(k => { if (k.startsWith(m) && !(days[k] || []).length && (wlFiles(wlAll[k]) || wlAll[k].ms)) wlx[k] = wlAll[k]; });
   let html = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => `<div class="mc-h">${d}</div>`).join('') + '<div class="mc-c blank"></div>'.repeat(lead);
   for (let i = 1; i <= n; i++) { const k = m + '-' + pad(i), l = days[k] || [], ms = sessMs(l), open = l.length && !l[l.length - 1].out, fut = k > today, wkend = [0, 6].includes(new Date(k + 'T00:00').getDay()), lv = decisions.find(d => d.email === p.email && d.status === 'Approved' && d.from <= k && d.to >= k), h = holOn(k);
-    const pc = Math.min(100, ms / DAY_MAX * 100), cls = ['mc-c', 'ec', l.length ? 'has' : '', k === today ? 'today' : '', fut ? 'fut' : '', wkend ? 'wkend' : '', h ? 'hol' : '', ms >= DAY_MAX ? 'full' : ''].filter(Boolean).join(' ');
-    html += `<button type="button" class="${cls}" data-eday="${k}" style="--p:${pc}%"${pc >= 55 ? ' data-dark="1"' : ''}><span class="d">${i}</span>${h ? `<small class="hol">🎉 ${esc(h.name)}${h.tba ? '*' : ''}</small>` : ''}${l.length ? `<b>${fmtH(ms)}</b><small>${l.length} session${l.length === 1 ? '' : 's'}${open ? ' · now' : ''}</small>` : lv ? `<small class="lv">${esc(lv.type)} leave</small>` : h ? '' : wlx[k] ? `<small class="ab">No clock record</small><small class="wlx">📋 ${wlFiles(wlx[k])} files logged${wlx[k].ms ? ' · clock showed ' + fmtH(wlx[k].ms) : ''}</small>` : !wkend && !fut ? '<small class="ab">No login</small>' : ''}<span class="bar"></span></button>`; }
+    const ws = l.length ? wkSt(p, k) : null, pc = Math.min(100, ms / DAY_MAX * 100), cls = ['mc-c', 'ec', l.length ? 'has' : '', ws === 'pend' ? 'wkpend' : ws === 'no' ? 'wkno' : ws === 'ok' ? 'wkot' : '', k === today ? 'today' : '', fut ? 'fut' : '', wkend ? 'wkend' : '', h ? 'hol' : '', ms >= DAY_MAX ? 'full' : ''].filter(Boolean).join(' ');
+    html += `<button type="button" class="${cls}" data-eday="${k}" style="--p:${pc}%"${pc >= 55 ? ' data-dark="1"' : ''}><span class="d">${i}</span>${h ? `<small class="hol">🎉 ${esc(h.name)}${h.tba ? '*' : ''}</small>` : ''}${l.length ? `<b>${fmtH(ms)}</b><small>${l.length} session${l.length === 1 ? '' : 's'}${open ? ' · now' : ''}</small>${ws ? `<small class="wko">${ws === 'ok' ? 'Weekend ✓ approved' : ws === 'pend' ? '⏳ Pending approval' : '✗ Not approved'}</small>` : ''}` : lv ? `<small class="lv">${esc(lv.type)} leave</small>` : h ? '' : wlx[k] ? `<small class="ab">No clock record</small><small class="wlx">📋 ${wlFiles(wlx[k])} files logged${wlx[k].ms ? ' · clock showed ' + fmtH(wlx[k].ms) : ''}</small>` : !wkend && !fut ? '<small class="ab">No login</small>' : ''}<span class="bar"></span></button>`; }
   $('ecalGrid').innerHTML = html; $('ecalDay').innerHTML = '';
   const wk = Object.keys(wlx).sort(), rs = wk.filter(k => wlx[k].ms > 60000 && wlx[k].at), box = $('ecalWl');
   box.hidden = !wk.length; if (!wk.length) return;
@@ -6563,7 +6576,7 @@ function chartsAdmin(){
   if (!isAdmin) return;
   const m = monthKey(new Date());
   $('cTeamT').textContent = 'Team hours this month · ' + new Date().toLocaleDateString(undefined, {month: 'long', year: 'numeric'});
-  const rows = clockPeople().map((p, i) => { const r = teamAtt.find(a => a.email === p.email), st = stats((r && r.days) || {}, monthDays((r && r.days) || {}, m)); return {label: p.name, v: hrs(st.ms), c: '--s1', tip: `${p.name}: ${fmtH(st.ms)} · ${st.worked} days · ${st.sessions} sessions`}; }).sort((a, b) => b.v - a.v).slice(0, 12);
+  const rows = clockPeople().map((p, i) => { const r = teamAtt.find(a => a.email === p.email), st = stats((r && r.days) || {}, monthDays((r && r.days) || {}, m), p); return {label: p.name, v: hrs(st.ms), c: '--s1', tip: `${p.name}: ${fmtH(st.ms)} · ${st.worked} days · ${st.sessions} sessions`}; }).sort((a, b) => b.v - a.v).slice(0, 12);
   hbars($('cTeam'), rows.filter(r => r.v > 0), {lw: 170, aria: 'Hours worked this month per person', fmt: v => fmtH(v * 3600000), empty: 'No one has clocked in this month yet.'});
 }
 let chartQ = 0;
