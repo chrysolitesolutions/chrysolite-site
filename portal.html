@@ -437,7 +437,7 @@ tbody tr:hover{background:var(--surface-2)}
 .mc-c.ec.has{background:color-mix(in srgb,#3f7a22 calc(var(--p) * .75),var(--surface))!important;border-color:color-mix(in srgb,#3f7a22 calc(var(--p) * .6 + 15%),var(--line))!important}
 .mc-c.ec[data-dark] .d,.mc-c.ec[data-dark] b,.mc-c.ec[data-dark] small{color:#fff!important}
 .mc-c.ec .bar{height:6px;background:linear-gradient(90deg,#b6d441,#2f7d32);border-radius:0 3px 3px 0}.mc-c.ec[data-dark] .bar{background:#e6f5c9}
-.mc-c small.ab{color:#b4513a;font-weight:600}.mc-c.ec.sel{outline:3px solid var(--info);outline-offset:-3px}
+.mc-c small.ab{color:#b4513a;font-weight:600}.mc-c small.wlx{display:block;color:var(--ink-soft);font-size:10.5px;line-height:1.25}.mc-c.ec.sel{outline:3px solid var(--info);outline-offset:-3px}
 .pw-dlg.eday-dlg{width:min(720px,calc(100vw - 24px));max-height:90vh;overflow:auto}.pw-dlg.eday-dlg[open]{display:grid;gap:12px}
 .eday-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .eday-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}@media(max-width:560px){.eday-tiles{grid-template-columns:repeat(2,1fr)}}
@@ -1988,7 +1988,7 @@ td .neg,.td-neg{color:#b23a26;font-weight:700}.ps-spd{display:flex;align-items:c
   <div class="ecal-hd"><div class="person" id="ecalWho"></div><h3 id="ecalT" style="margin:0">Monthly attendance</h3><div class="toolbar" style="margin-left:auto;flex:0 1 auto"><input type="month" id="ecalMonth" aria-label="Month"><button class="btn btn-ghost" type="button" id="ecalX">Close</button></div></div>
   <div class="tiles mini-tiles"><div class="tile"><span>Hours worked</span><b id="ecH">0h 00m</b></div><div class="tile"><span>Days worked</span><b id="ecD">0</b></div><div class="tile"><span>Sessions</span><b id="ecS">0</b></div><div class="tile"><span>Average per day worked</span><b id="ecA">0h 00m</b></div></div>
   <div class="ecal-leg"><span>0h</span><i></i><span>8h+</span><em>Darker = more hours · bar shows progress to 8h</em></div>
-  <div class="mcal ecal" id="ecalGrid"></div><div id="ecalDay" class="ecal-day"></div>
+  <p class="msg warn" id="ecalWl" hidden style="margin:8px 0"></p><div class="mcal ecal" id="ecalGrid"></div><div id="ecalDay" class="ecal-day"></div>
 </dialog>
 <dialog class="pw-dlg" id="dayDlg" aria-labelledby="dayDlgT">
   <div style="display:grid;gap:14px"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h3 id="dayDlgT" style="margin:0"></h3><p class="hint" id="dayDlgSub" style="margin:4px 0 0"></p></div><button class="btn btn-ghost" type="button" id="dayDlgX" aria-label="Close">✕</button></div>
@@ -2160,7 +2160,7 @@ let accounts = [], week = {key:'', rows:[]}, nextWeek = {key:'', rows:[]}, decis
 // attendance/<claude user id> holds one record per employee email, so several employees using one device or Claude account never share hours
 const attRecs = d => !d ? [] : Array.isArray(d.recs) ? d.recs : (d.email && d.days ? [{email: d.email, name: d.name, days: d.days}] : []);
 function pickMyAtt(){ myAtt = me ? (mergeAtt([myAttRaw, myClockRaw]).find(r => String(r.email || '').toLowerCase() === String(me.email || '').toLowerCase()) || null) : null; if (myAtt) { tagAllow(myAtt.days, otApprMine); tagCarry(myAtt.days, myCarry()); } }
-function mergeAtt(docs){ const by = {}; docs.forEach(d => attRecs(d).forEach(r => { if (!r || !r.email) return; const m = by[r.email] || (by[r.email] = {email: r.email, name: r.name, days: {}});
+function mergeAtt(docs){ const by = {}; docs.forEach(d => attRecs(d).forEach(r => { if (!r || !r.email) return; const ek = String(r.email).toLowerCase(), m = by[ek] || (by[ek] = {email: r.email, name: r.name, days: {}});
   Object.entries(r.days || {}).forEach(([k, l]) => { const u = {}; (m.days[k] || []).concat(l || []).forEach(x => { if (x && x.in && (!u[x.in] || x.out)) u[x.in] = x; }); m.days[k] = Object.values(u).sort((a, b) => String(a.in).localeCompare(String(b.in))); }); })); return Object.values(by); }
 const unsub = {};
 // Every save goes through this guard: unless the signed-in portal account has Admin rights, the page can only
@@ -2320,7 +2320,7 @@ function startAdminData() {
   if (!db || !isAdmin || unsub.requests) return;
   const setReqs = () => { requests = [...reqLegacy, ...reqNew]; renderLeave(); renderHome(); };
   watch('requests2', db.collection('leaveRequests'), s => { reqNew = s.docs.map(d => ({uid: d.id, ...d.data()})); setReqs(); });
-  const setAtt = () => { teamAtt = mergeAtt([...attDocs, ...clockDocs]); teamAtt.forEach(r => { tagAllow(r.days, otApprAll[r.email]); tagCarry(r.days, carryItems(carryReqAll[r.email], carryApprAll[r.email])); }); renderTeamAtt(); renderHome(); renderWa(); try { renderPstat(); } catch (e) {} try { if (isAdmin) renderWkAdmin(); } catch (e) {} };
+  const setAtt = () => { teamAtt = mergeAtt([...attDocs, ...clockDocs]); teamAtt.forEach(r => { tagAllow(r.days, otApprAll[r.email]); tagCarry(r.days, carryItems(carryReqAll[r.email], carryApprAll[r.email])); }); renderTeamAtt(); renderHome(); renderWa(); try { renderPstat(); } catch (e) {} try { if (isAdmin) renderWkAdmin(); } catch (e) {} try { if ($('ecalDlg').open) renderEcal(); } catch (e) {} };
   watch('teamClock', db.collection('timeclock'), s => { clockDocs = s.docs.map(d => d.data()); clockIds = s.docs.map(d => d.id); setAtt(); enforceTeam(); });
   watch('carryReqAll', db.collection('carryReq'), s => { carryReqAll = {}; s.docs.forEach(d => carryReqAll[d.id] = d.data()); setAtt(); renderOt(); });
   watch('carryApprAll', db.collection('carryAppr'), s => { carryApprAll = {}; s.docs.forEach(d => carryApprAll[d.id] = d.data()); setAtt(); renderOt(); });
@@ -6312,16 +6312,35 @@ function monthRows(){
 
 /* ---------- admin: one employee's month as a calendar (shade and bar show hours against 8h) ---------- */
 let ecalKey = null;
-function renderEcal(){ const p = people().find(x => x.key === ecalKey); if (!p) return; const m = $('ecalMonth').value || monthKey(new Date()), rec = teamAtt.find(a => a.email === p.email), days = (rec && rec.days) || {}, st = stats(days, monthDays(days, m));
+const attOf = p => teamAtt.find(a => String(a.email || '').toLowerCase() === String(p.email || '').toLowerCase());
+const wlOf = p => ((workAll[p.key] || Object.values(workAll).find(w => String(w.email || '').toLowerCase() === String(p.email || '').toLowerCase()) || {}).days) || {};
+const wlFiles = x => CHECKS.reduce((a, c) => a + (+(x || {})[c.k] || 0), 0);
+function renderEcal(){ const p = people().find(x => x.key === ecalKey); if (!p) return; const m = $('ecalMonth').value || monthKey(new Date()), rec = attOf(p), days = (rec && rec.days) || {}, st = stats(days, monthDays(days, m));
   $('ecalWho').innerHTML = av(p.name) + `<div><b>${esc(p.name)}</b><div class="mono" style="font-size:12px;color:var(--ink-soft)">${esc(p.designation || p.role || p.email)}</div></div>`;
   $('ecalT').textContent = new Date(m + '-01T00:00').toLocaleDateString(undefined, {month: 'long', year: 'numeric'});
   $('ecH').textContent = fmtH(st.ms); $('ecD').textContent = st.worked; $('ecS').textContent = st.sessions; $('ecA').textContent = fmtH(st.worked ? st.ms / st.worked : 0);
   const [Y, M] = m.split('-').map(Number), n = new Date(Y, M, 0).getDate(), lead = (new Date(Y, M - 1, 1).getDay() + 6) % 7, today = todayStr();
+  const wlAll = wlOf(p), wlx = {}; Object.keys(wlAll).forEach(k => { if (k.startsWith(m) && !(days[k] || []).length && (wlFiles(wlAll[k]) || wlAll[k].ms)) wlx[k] = wlAll[k]; });
   let html = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => `<div class="mc-h">${d}</div>`).join('') + '<div class="mc-c blank"></div>'.repeat(lead);
   for (let i = 1; i <= n; i++) { const k = m + '-' + pad(i), l = days[k] || [], ms = sessMs(l), open = l.length && !l[l.length - 1].out, fut = k > today, wkend = [0, 6].includes(new Date(k + 'T00:00').getDay()), lv = decisions.find(d => d.email === p.email && d.status === 'Approved' && d.from <= k && d.to >= k), h = holOn(k);
     const pc = Math.min(100, ms / DAY_MAX * 100), cls = ['mc-c', 'ec', l.length ? 'has' : '', k === today ? 'today' : '', fut ? 'fut' : '', wkend ? 'wkend' : '', h ? 'hol' : '', ms >= DAY_MAX ? 'full' : ''].filter(Boolean).join(' ');
-    html += `<button type="button" class="${cls}" data-eday="${k}" style="--p:${pc}%"${pc >= 55 ? ' data-dark="1"' : ''}><span class="d">${i}</span>${h ? `<small class="hol">🎉 ${esc(h.name)}${h.tba ? '*' : ''}</small>` : ''}${l.length ? `<b>${fmtH(ms)}</b><small>${l.length} session${l.length === 1 ? '' : 's'}${open ? ' · now' : ''}</small>` : lv ? `<small class="lv">${esc(lv.type)} leave</small>` : h ? '' : !wkend && !fut ? '<small class="ab">No login</small>' : ''}<span class="bar"></span></button>`; }
-  $('ecalGrid').innerHTML = html; $('ecalDay').innerHTML = ''; }
+    html += `<button type="button" class="${cls}" data-eday="${k}" style="--p:${pc}%"${pc >= 55 ? ' data-dark="1"' : ''}><span class="d">${i}</span>${h ? `<small class="hol">🎉 ${esc(h.name)}${h.tba ? '*' : ''}</small>` : ''}${l.length ? `<b>${fmtH(ms)}</b><small>${l.length} session${l.length === 1 ? '' : 's'}${open ? ' · now' : ''}</small>` : lv ? `<small class="lv">${esc(lv.type)} leave</small>` : h ? '' : wlx[k] ? `<small class="ab">No clock record</small><small class="wlx">📋 ${wlFiles(wlx[k])} files logged${wlx[k].ms ? ' · clock showed ' + fmtH(wlx[k].ms) : ''}</small>` : !wkend && !fut ? '<small class="ab">No login</small>' : ''}<span class="bar"></span></button>`; }
+  $('ecalGrid').innerHTML = html; $('ecalDay').innerHTML = '';
+  const wk = Object.keys(wlx).sort(), rs = wk.filter(k => wlx[k].ms > 60000 && wlx[k].at), box = $('ecalWl');
+  box.hidden = !wk.length; if (!wk.length) return;
+  box.innerHTML = `<b>⚠ ${wk.length} day${wk.length === 1 ? '' : 's'} with numbers in Project Status but no clock sessions</b> (${wk.map(k => +k.slice(8)).join(', ')}).<br>`
+    + (rs.length ? `When ${esc(p.name.split(' ')[0])} saved the day's numbers, the time clock showed hours for ${rs.length} of these days, so clock sessions were recorded and later went missing from the time clock. ${isAdmin ? `<button class="mini" type="button" id="ecalRestore">Restore ${rs.length} day${rs.length === 1 ? '' : 's'} from the saved hours</button>` : ''}<br><span class="hint">Each restored day gets one session ending when the numbers were saved. Check and adjust them with Edit times.</span>`
+      : `No clock hours were saved with these numbers, so ${esc(p.name.split(' ')[0])} most likely did not clock in on these days. Add the times with Edit times if they worked.`);
+  const b = $('ecalRestore'); if (b) b.onclick = () => ecalRestore(p, rs.map(k => [k, wlx[k]]), b); }
+async function ecalRestore(p, list, b){ if (!isAdmin || !list.length) return; b.disabled = true; b.textContent = 'Restoring…';
+  try { const ix = clockIds.findIndex((x, i) => x === p.key || String((clockDocs[i] || {}).email || '').toLowerCase() === String(p.email).toLowerCase()), id = ix >= 0 ? clockIds[ix] : p.key;
+    const snap = await db.doc('timeclock/' + id).get(), raw = snap.exists ? snap.data() : {email: p.email, name: p.name, days: {}}, days = {...(raw.days || {})}, stamp = {by: me ? me.name : 'Admin', at: new Date().toISOString(), note: 'Restored from the work log (clock hours saved with the day\'s numbers)'};
+    const edits = [...(raw.edits || [])]; let n = 0;
+    list.forEach(([k, x]) => { if ((days[k] || []).length) return; const end = +new Date(x.at), ms = Math.min(+x.ms, SESSION_MAX); if (!(end > 0) || !(ms > 0)) return;
+      const a = new Date(end - ms).toISOString(), z = new Date(end).toISOString(); days[k] = [{in: a, out: z, edit: stamp}]; edits.push({date: k, ...stamp, before: '—', after: hhmm(a) + '–' + hhmm(z)}); n++; });
+    await db.doc('timeclock/' + id).set({...raw, email: raw.email || p.email, name: raw.name || p.name, days, edits: edits.slice(-60), updatedAt: new Date().toISOString()});
+    toast('Restored ' + n + ' day' + (n === 1 ? '' : 's') + ' for ' + p.name + '. Check them with Edit times.'); }
+  catch (x) { b.disabled = false; b.textContent = 'Restore'; toast('That couldn\'t be saved (' + ((x && x.code) || 'error') + '). Try again.'); } }
 function openEcal(key){ ecalKey = key; $('ecalMonth').value = attMode === 'month' ? ($('attMonth').value || monthKey(new Date())) : ($('attDate').value || todayStr()).slice(0, 7); renderEcal(); const d = $('ecalDlg'); try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } }
 ['teamAtt', 'teamMonth'].forEach(id => $(id).addEventListener('click', e => { if (e.target.closest('button, a, input, select')) return; const r = e.target.closest('tr[data-ecal]'); if (r) openEcal(r.dataset.ecal); }));
 $('ecalMonth').addEventListener('change', renderEcal); $('ecalX').onclick = () => $('ecalDlg').close();
@@ -6411,7 +6430,8 @@ $('teForm').addEventListener('submit', async e => { e.preventDefault(); if (!isA
   const err = $('teErr'), fail = t => { err.textContent = t; err.hidden = false; }, errs = teCalc(); if (errs.length) return fail(errs[0]);
   const why = $('teWhy').value.trim(); if (!why) return fail('Add a short reason for the change, e.g. "Forgot to clock out".');
   const p = accounts.find(a => a.key === teKey); if (!p) return fail('This employee no longer exists.');
-  const date = $('teDate').value, raw = teRaw(teKey) || {email: p.email, name: p.name, days: {}}, before = (raw.days && raw.days[date]) || [], stamp = {by: me ? me.name : 'Admin', at: new Date().toISOString(), note: why.slice(0, 200)};
+  let raw0 = teRaw(teKey); if (!raw0) { try { const sn = await db.doc('timeclock/' + teKey).get(); raw0 = sn.exists ? sn.data() : null; } catch (x) { return fail('The time clock could not be loaded, so nothing was changed. Try again.'); } }
+  const date = $('teDate').value, raw = raw0 || {email: p.email, name: p.name, days: {}}, before = (raw.days && raw.days[date]) || [], stamp = {by: me ? me.name : 'Admin', at: new Date().toISOString(), note: why.slice(0, 200)};
   const list = teSessions().out.map(x => { const o = {in: x.st.toISOString()}; if (x.en) o.out = x.en.toISOString(); const tv = v => v ? +new Date(v) : 0, same = before.find(b => tv(b.in) === tv(o.in) && tv(b.out) === tv(o.out)); return same ? same : {...o, edit: stamp}; });
   const days = {...(raw.days || {})}; if (list.length) days[date] = list; else delete days[date];
   const edits = [...(raw.edits || []), {date, ...stamp, before: before.map(x => hhmm(x.in) + '–' + hhmm(x.out)).join(', ') || '—', after: list.map(x => hhmm(x.in) + '–' + hhmm(x.out)).join(', ') || '—'}].slice(-60);
