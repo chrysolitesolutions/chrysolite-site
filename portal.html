@@ -2285,7 +2285,7 @@ function watchMine(){
   watch('slipAckMine', db.doc('slipAck/' + me.key), s => { slipAckMine = s.exists ? s.data() : null; try { drawMySlips(); } catch (e) {} });
   watch('profReqMine', db.doc('profileReq/' + me.key), s => { profReqMine = s.exists ? s.data() : null; renderProfile(); });
   if (!db || !me) return;
-  watch('myClock', db.doc('timeclock/' + me.key), s => { myClockRaw = s.exists ? s.data() : null; if (!(s.metadata && s.metadata.fromCache)) myClockServer = true; pickMyAtt(); enforceMine(); renderClock(); renderHome(); renderProfile(); try { renderPstat(); } catch (e) {} });
+  watch('myClock', db.doc('timeclock/' + me.key), s => { myClockRaw = s.exists ? s.data() : null; myClockServer = !(s.metadata && s.metadata.fromCache); pickMyAtt(); enforceMine(); renderClock(); renderHome(); renderProfile(); try { renderPstat(); } catch (e) {} });
   watch('myReqDoc', db.doc('leaveRequests/' + me.key), s => { myReqDoc = s.exists ? s.data() : null; renderProfile(); try { renderHomeLeave(); } catch (e) {} });
   watch('myCarryReq', db.doc('carryReq/' + me.key), s => { carryReqMine = s.exists ? s.data() : null; pickMyAtt(); renderClock(); renderHome(); });
   watch('myCarryAppr', db.doc('carryAppr/' + me.key), s => { carryApprMine = s.exists ? s.data() : null; pickMyAtt(); renderClock(); renderHome(); });
@@ -5961,19 +5961,28 @@ $('myMonthCopy').onclick = () => {
 };
 /* ---------- 8-hour limits and overtime ---------- */
 let enforcing = false;
+// Every change to a time clock starts from the copy on the server, never from the copy this page or the browser has saved:
+// a saved copy can be weeks old, and writing it back would wipe every day worked since (this lost clock history before).
+// fix(doc) changes a copy of the server document and returns it, or returns null to change nothing.
+async function clockFix(id, fix){
+  const snap = await db.doc('timeclock/' + id).get({source: 'server'}); if (!snap.exists) return null;
+  const cur = snap.data(), next = fix(JSON.parse(JSON.stringify(cur))); if (!next) return null;
+  const was = Object.keys(cur.days || {}).filter(k => (cur.days[k] || []).length), now = next.days || {};
+  if (was.some(k => !(now[k] || []).length && !next.__drop)) throw new Error('clock-guard: a change would remove days');   // never lose a day by accident
+  delete next.__drop; await db.doc('timeclock/' + id).set({...next, updatedAt: new Date().toISOString()}); return next; }
 async function enforceMine(){
   if (!me || !db || enforcing || !myClockRaw) return;
-  const fixed = enforceDays(myClockRaw.days, otApprMine); if (!fixed) return;
-  enforcing = true; const tk = todayStr(), tAllow = DAY_MAX + extraFor(otApprMine, tk), dayHit = !!fixed[tk] && fixed[tk].some(x => x.auto) && sessMs(fixed[tk], tAllow) >= tAllow - 1000;
-  try { await db.doc('timeclock/' + me.key).set({...JSON.parse(JSON.stringify(myClockRaw)), days: fixed, updatedAt: new Date().toISOString()}); } catch (e) {}
-  enforcing = false; toast('Your clock was stopped at the 8-hour limit.');
+  if (!enforceDays(myClockRaw.days, otApprMine)) return;
+  enforcing = true; let did = null;
+  try { did = await clockFix(me.key, d => { const f = enforceDays(d.days, otApprMine); return f ? {...d, days: f} : null; }); } catch (e) { console.warn(e); }
+  enforcing = false; if (did) toast('Your clock was stopped at the 8-hour limit.');
 
 }
 async function enforceTeam(){
   if (!isAdmin || !db || enforcing) return;
   for (let i = 0; i < clockDocs.length; i++) { const d = clockDocs[i], id = clockIds[i]; if (!d || !id || (me && id === me.key)) continue;
-    const fixed = enforceDays(d.days, otApprAll[id]); if (!fixed) continue;
-    enforcing = true; try { await db.doc('timeclock/' + id).set({...JSON.parse(JSON.stringify(d)), days: fixed, updatedAt: new Date().toISOString()}); } catch (e) {} enforcing = false; }
+    if (!enforceDays(d.days, otApprAll[id])) continue;
+    enforcing = true; try { await clockFix(id, x => { const f = enforceDays(x.days, otApprAll[id]); return f ? {...x, days: f} : null; }); } catch (e) { console.warn(e); } enforcing = false; }
 }
 const todayWorked = () => { const l = ((myAtt && myAtt.days) || {})[curDay()]; return sessMs(l); };
 const todayAllow = () => DAY_MAX + extraFor(otApprMine, curDay());
@@ -6168,7 +6177,8 @@ $('otList').addEventListener('click', async e => {
 });
 async function extendForOvertime(email, k, hours){
   const i = clockIds.indexOf(email); if (i < 0 || !(hours > 0)) return null;
-  const raw = JSON.parse(JSON.stringify(clockDocs[i])), list = (raw.days || {})[k]; if (!list || !list.length) return null;
+  const sv = await db.doc('timeclock/' + email).get({source: 'server'}); if (!sv.exists) return null;
+  const raw = sv.data(), list = (raw.days || {})[k]; if (!list || !list.length) return null;
   const last = list[list.length - 1]; if (!last.out || last.auto !== 'day' || list.some(x => x.ot)) return null;   // only when the limit stopped the clock, and only once
   let worked = 0; list.forEach(x => worked += Math.max(0, Math.min(+new Date(x.out || Date.now()), +new Date(x.in) + SESSION_MAX) - +new Date(x.in)));
   if (worked < DAY_MAX - 60000) return null;
@@ -6187,10 +6197,10 @@ async function punch(kind){
   // always start from the saved time clock, never from what this page happens to have loaded so far,
   // so a click before the history has loaded can never replace earlier days
   let fresh = null; punching = true;
-  try { const snap = await db.doc('timeclock/' + me.key).get(); fresh = snap.exists ? snap.data() : null; }
+  try { const snap = await db.doc('timeclock/' + me.key).get({source: 'server'}); fresh = snap.exists ? snap.data() : null; }
   catch (x) { // the fresh read failed (e.g. Firebase's daily read limit): use the copy this page already received from the server, or the browser's saved copy
-    if (myClockServer) fresh = myClockRaw;
-    else { try { const c = await db.doc('timeclock/' + me.key).get({source: 'cache'}); if (!c.exists) throw x; fresh = c.data(); } catch (y) { punching = false; err.textContent = 'Your time clock could not be loaded, so nothing was changed (' + ((x && x.code) || 'error') + '). ' + ((x && x.code) === 'resource-exhausted' ? 'The portal has reached Firebase\'s free daily limit: tell your admin.' : 'Check your connection and try again.'); err.hidden = false; return; } } }
+    if (myClockServer && myClockRaw) fresh = myClockRaw;
+    else { try { throw x; } catch (y) { punching = false; err.textContent = 'Your time clock could not be loaded, so nothing was changed (' + ((x && x.code) || 'error') + '). ' + ((x && x.code) === 'resource-exhausted' ? 'The portal has reached Firebase\'s free daily limit: tell your admin.' : 'Check your connection and try again.'); err.hidden = false; return; } } }
   punching = false;
   const mineRec = mergeAtt([myAttRaw, fresh]).find(r => String(r.email || '').toLowerCase() === String(me.email || '').toLowerCase());
   const days = JSON.parse(JSON.stringify((mineRec && mineRec.days) || {})), k = kind === 'in' && !openSession(days) ? todayStr() : curDayOf(days), now = new Date().toISOString();
@@ -6229,7 +6239,7 @@ async function swLog(entry){ if (!me) return; const d = curDay(), cur = swAll[me
   Object.keys(days).sort().slice(0, -45).forEach(k => delete days[k]); swAll[me.key] = {email: me.email, name: me.name, days};
   try { await db.doc('activityCheck/' + me.key).set({email: me.email, name: me.name, days, ...(otReqMine && otReqMine.wk ? {wk: otReqMine.wk} : {}), ...(otReqMine && otReqMine.wkPre ? {wkPre: otReqMine.wkPre} : {})}); } catch (e) {} }
 // stop the running session at a given moment (used when a check is not answered, or the portal was closed)
-async function swStopAt(iso, why){ try { const snap = await db.doc('timeclock/' + me.key).get(), fresh = snap.exists ? snap.data() : null;
+async function swStopAt(iso, why){ try { const snap = await db.doc('timeclock/' + me.key).get({source: 'server'}), fresh = snap.exists ? snap.data() : null;
     const rec = mergeAtt([myAttRaw, fresh]).find(r => String(r.email || '').toLowerCase() === String(me.email || '').toLowerCase()); if (!rec) return false;
     const days = JSON.parse(JSON.stringify(rec.days || {})), k = curDayOf(days), l = days[k] || [], o = l[l.length - 1]; if (!o || o.out) return false;
     o.out = new Date(Math.max(+new Date(o.in), +new Date(iso))).toISOString(); o.auto = why || 'check';
@@ -6334,7 +6344,7 @@ function renderEcal(){ const p = people().find(x => x.key === ecalKey); if (!p) 
   const b = $('ecalRestore'); if (b) b.onclick = () => ecalRestore(p, rs.map(k => [k, wlx[k]]), b); }
 async function ecalRestore(p, list, b){ if (!isAdmin || !list.length) return; b.disabled = true; b.textContent = 'Restoring…';
   try { const ix = clockIds.findIndex((x, i) => x === p.key || String((clockDocs[i] || {}).email || '').toLowerCase() === String(p.email).toLowerCase()), id = ix >= 0 ? clockIds[ix] : p.key;
-    const snap = await db.doc('timeclock/' + id).get(), raw = snap.exists ? snap.data() : {email: p.email, name: p.name, days: {}}, days = {...(raw.days || {})}, stamp = {by: me ? me.name : 'Admin', at: new Date().toISOString(), note: 'Restored from the work log (clock hours saved with the day\'s numbers)'};
+    const snap = await db.doc('timeclock/' + id).get({source: 'server'}), raw = snap.exists ? snap.data() : {email: p.email, name: p.name, days: {}}, days = {...(raw.days || {})}, stamp = {by: me ? me.name : 'Admin', at: new Date().toISOString(), note: 'Restored from the work log (clock hours saved with the day\'s numbers)'};
     const edits = [...(raw.edits || [])]; let n = 0;
     list.forEach(([k, x]) => { if ((days[k] || []).length) return; const end = +new Date(x.at), ms = Math.min(+x.ms, SESSION_MAX); if (!(end > 0) || !(ms > 0)) return;
       const a = new Date(end - ms).toISOString(), z = new Date(end).toISOString(); days[k] = [{in: a, out: z, edit: stamp}]; edits.push({date: k, ...stamp, before: '—', after: hhmm(a) + '–' + hhmm(z)}); n++; });
@@ -6430,7 +6440,7 @@ $('teForm').addEventListener('submit', async e => { e.preventDefault(); if (!isA
   const err = $('teErr'), fail = t => { err.textContent = t; err.hidden = false; }, errs = teCalc(); if (errs.length) return fail(errs[0]);
   const why = $('teWhy').value.trim(); if (!why) return fail('Add a short reason for the change, e.g. "Forgot to clock out".');
   const p = accounts.find(a => a.key === teKey); if (!p) return fail('This employee no longer exists.');
-  let raw0 = teRaw(teKey); if (!raw0) { try { const sn = await db.doc('timeclock/' + teKey).get(); raw0 = sn.exists ? sn.data() : null; } catch (x) { return fail('The time clock could not be loaded, so nothing was changed. Try again.'); } }
+  let raw0 = null; try { const sn = await db.doc('timeclock/' + teKey).get({source: 'server'}); raw0 = sn.exists ? sn.data() : null; } catch (x) { return fail('The time clock could not be loaded from the server, so nothing was changed. Check the connection and try again.'); }
   const date = $('teDate').value, raw = raw0 || {email: p.email, name: p.name, days: {}}, before = (raw.days && raw.days[date]) || [], stamp = {by: me ? me.name : 'Admin', at: new Date().toISOString(), note: why.slice(0, 200)};
   const list = teSessions().out.map(x => { const o = {in: x.st.toISOString()}; if (x.en) o.out = x.en.toISOString(); const tv = v => v ? +new Date(v) : 0, same = before.find(b => tv(b.in) === tv(o.in) && tv(b.out) === tv(o.out)); return same ? same : {...o, edit: stamp}; });
   const days = {...(raw.days || {})}; if (list.length) days[date] = list; else delete days[date];
